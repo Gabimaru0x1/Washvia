@@ -13,6 +13,10 @@
   body {
     @apply font-outfit;
   }
+
+  button {
+    @apply cursor-pointer
+  }
 }
 
 @layer components {
