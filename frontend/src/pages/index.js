@@ -1,6 +1,6 @@
 import Home from "./Home";
 import Signup from "./Signup";
 import Login from "./Login";
-import Dashboard from "./Dashboard";
+import UserLanding from "./UserLanding";
 
-export { Home, Signup, Login, Dashboard }
+export { Home, Signup, Login, UserLanding }
