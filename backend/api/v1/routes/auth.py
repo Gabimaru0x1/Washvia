@@ -65,7 +65,7 @@ def signup():
 def login():
     """Handle login requests and authenticate a Washvia user."""
     if current_user.is_authenticated:
-        return redirect(url_for('dashboard.dashboard'))
+        return redirect(url_for('dashboard.get_current_user'))
     data = request.get_json()
     if not data:
         return jsonify({'error': 'No data provided'}), 400
