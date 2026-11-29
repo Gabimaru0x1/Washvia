@@ -3,7 +3,8 @@ import ArrowRight from "./icons/ArrowRight";
 
 const ArrowButton = ({ children, className = "", onClick, ...linkProps }) => {
   return (
-    <a
+    <button
+      type="button"
       {...linkProps}
       className={`arrow-btn ${className}`}
       onClick={onClick}
@@ -12,7 +13,7 @@ const ArrowButton = ({ children, className = "", onClick, ...linkProps }) => {
       <span className="arrow-bg">
         <ArrowRight />
       </span>
-    </a>
+    </button>
   );
 };
 
