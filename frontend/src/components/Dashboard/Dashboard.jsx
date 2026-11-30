@@ -1,4 +1,3 @@
-import React from 'react'
 import TopBar from './TopBar'
 import Grid from './Grid'
 
