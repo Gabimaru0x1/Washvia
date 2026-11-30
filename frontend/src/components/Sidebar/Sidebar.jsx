@@ -1,9 +1,8 @@
-import React from "react";
 import AccountToggle from "./AccountToggle";
 import RouteSelect from "./RouteSelect";
-import Plan from "./Plan";
+import SideBarFooter from "./SideBarFooter";
 
-const Sidebar = ( {...props}, text ) => {
+const Sidebar = ({ text, ...buttonProps }) => {
   return (
     <div>
       <div className="overflow-y-hidden sticky top-4 h-[calc(100vh-32px-48px)]">
@@ -11,7 +10,7 @@ const Sidebar = ( {...props}, text ) => {
         <RouteSelect />
       </div>
 
-      <Plan {...props} text={text}/>
+       <SideBarFooter text={text} {...buttonProps} />
     </div>
   );
 };
