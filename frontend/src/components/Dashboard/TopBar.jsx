@@ -1,5 +1,4 @@
-import React from "react";
-import { FiCalendar } from "react-icons/fi";
+import { LuCalendarPlus } from "react-icons/lu"
 
 const TopBar = ({ userName }) => {
   return (
@@ -15,8 +14,8 @@ const TopBar = ({ userName }) => {
         </div>
 
         <button className="flex text-sm items-center gap-2 bg-stone-100 transition-colors hover:bg-primary-100 hover:text-primary px-3 py-1.5 rounded">
-          <FiCalendar />
-          <span>Prev 6 Months</span>
+          <LuCalendarPlus size={16} />
+          <span>Schedule a pickup</span>
         </button>
       </div>
     </div>
