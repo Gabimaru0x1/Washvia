@@ -1,20 +1,11 @@
-import React from "react";
-import {
-  FiDollarSign,
-  FiHome,
-  FiLink,
-  FiPaperclip,
-  FiUsers,
-} from "react-icons/fi";
+import { LuLayoutDashboard, LuWashingMachine, LuUserRoundCog } from "react-icons/lu";
 
 const RouteSelect = () => {
   return (
     <div className="space-y-1">
-      <Route Icon={FiHome} selected={true} title="Dashboard" />
-      <Route Icon={FiUsers} selected={false} title="Team" />
-      <Route Icon={FiPaperclip} selected={false} title="Invoices" />
-      <Route Icon={FiLink} selected={false} title="Integrations" />
-      <Route Icon={FiDollarSign} selected={false} title="Finance" />
+      <Route Icon={LuLayoutDashboard} selected={true} title="Overview" />
+      <Route Icon={LuWashingMachine} selected={false} title="Washes" />
+      <Route Icon={LuUserRoundCog} selected={false} title="Account" />
     </div>
   );
 };
@@ -22,7 +13,7 @@ const RouteSelect = () => {
 const Route = ({ selected, Icon, title }) => {
   return (
     <button
-      className={`flex items-center justify-start gap-2 w-full rounded px-2 py-1.5 text-sm transition-[box-shadow_background-color_color] cursor-pointer ${selected ? "bg-white text-stone-950 shadow" : "hover:bg-stone-200 bg-transparent text-stone-500 shadow-none"}`}
+      className={`flex items-center justify-start gap-2 w-full rounded px-2 py-1.5 text-md transition-[box-shadow_background-color_color] cursor-pointer ${selected ? "bg-white text-stone-950 shadow font-medium" : "hover:bg-stone-200 bg-transparent text-stone-500 shadow-none"}`}
     >
       <Icon className={selected ? "text-primary" : ""} />
       <span>{title}</span>
