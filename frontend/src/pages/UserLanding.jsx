@@ -77,18 +77,12 @@ export default function UserLanding() {
 
   return (
     <main className="grid gap-4 p-4 grid-cols-[220px_1fr] bg-stone-100">
-      {/* <h1>{`Hello, ${firstName}!`}</h1>
-
-      <button type="button" onClick={handleLogout} disabled={isLoggingOut}>
-        {isLoggingOut ? "Logging out…" : "Log out"}
-      </button> */}
-
       {logoutError && <p role="alert">{logoutError}</p>}
 
       <Sidebar
-        text={isLoggingOut ? "Logging out…" : "Log out"}
         onClick={handleLogout}
         disabled={isLoggingOut}
+        text={isLoggingOut ? "Logging out…" : "Log out"}
       />
 
       <Dashboard userName={firstName} />
