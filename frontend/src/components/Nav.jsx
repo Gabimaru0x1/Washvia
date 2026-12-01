@@ -54,7 +54,7 @@ const Nav = () => {
               <li key={item.label} className="flex h-full items-center">
                 <a
                   href={item.href}
-                  className="inline-flex h-full items-center font-detail text-[10.5px] uppercase leading-none tracking-[0.14em] transition-colors hover:text-primary/60"
+                  className="inline-flex h-full items-center font-detail text-[10.5px] font-medium uppercase leading-none tracking-[0.14em] transition-colors hover:text-primary/60"
                 >
                   {item.label}
                 </a>
@@ -65,14 +65,14 @@ const Nav = () => {
           <button
             type="button"
             onClick={handleLogin}
-            className="inline-flex h-9 items-center font-detail text-[10.5px] uppercase leading-none tracking-[0.14em] transition-colors hover:text-primary/60"
+            className="inline-flex h-9 font-medium  items-center font-detail text-[10.5px] uppercase leading-none tracking-[0.14em] transition-colors hover:text-primary/60"
           >
             Log in
           </button>
           <button
             type="button"
             onClick={handleSignup}
-            className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 font-detail text-[10.5px] uppercase leading-none tracking-[0.14em] text-cream transition-colors hover:bg-pine"
+            className="inline-flex h-9 font-medium  items-center gap-2 rounded-full bg-primary px-4 font-detail text-[10.5px] uppercase leading-none tracking-[0.14em] text-cream transition-colors hover:bg-pine"
           >
             Get started
             <LuArrowRight size={13} aria-hidden="true" />
