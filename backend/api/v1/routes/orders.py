@@ -23,6 +23,7 @@ AVAILABLE_SERVICES = {
     "Towel Wash",
     "Bedsheet Wash",
 }
+WASH_ID = 0
 
 
 def order_response(order):
@@ -101,6 +102,8 @@ def _clean_text_field(
 @login_required
 def create_order():
     """Request a service for the signed-in customer."""
+    global WASH_ID
+
     data = request.get_json()
 
     if not isinstance(data, dict):
@@ -142,17 +145,21 @@ def create_order():
     if error:
         return jsonify(error=error), 400
 
+    if not (current_user.address or "").strip():
+        current_user.address = address
+    if not (current_user.phone_number or "").strip():
+        current_user.phone_number = phone_number
+
+    WASH_ID += 1
     order = Order(
         user_id=current_user.id,
         services=services,
         phone_number=phone_number,
         pickup_address=address,
         extra_message=extra_message or None,
-        wash_id=data.get("wash_id"),
+        wash_id=WASH_ID,
         status=AWAITING_PICKUP_STATUS
     )
-    if order.wash_id is None:
-        setattr(order, "wash_id", order.id)
     order.save()
 
     return jsonify(order_response(order)), 201
