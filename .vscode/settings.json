@@ -1,3 +1,5 @@
 {
-    "flake8.enabled": false
+    "flake8.enabled": false,
+    "css.customData": [".vscode/tailwind.css-data.json"],
+    "css.lint.unknownAtRules": "ignore"
 }
