@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 const RecentOrders = ({
@@ -10,6 +11,7 @@ const RecentOrders = ({
   showViewAll = true,
 }) => {
   const visibleOrders = limit ? orders.slice(0, limit) : orders;
+  const [selectedOrder, setSelectedOrder] = useState(null);
   let ordersContent;
 
   if (ordersStatus === "loading") {
@@ -39,11 +41,22 @@ const RecentOrders = ({
   } else {
     ordersContent = (
       <div className="overflow-x-auto">
-        <table className="w-full min-w-180 table-auto border-collapse text-left">
+        <table className="w-full min-w-180 table-fixed border-collapse text-left">
+          <colgroup>
+            <col className="w-[30%]" />
+            <col className="w-[22%]" />
+            <col className="w-[18%]" />
+            <col className="w-[16%]" />
+            <col className="w-[14%]" />
+          </colgroup>
           <TableHead />
           <tbody>
             {visibleOrders.map((order) => (
-              <TableRow key={order.id} order={order} />
+              <TableRow
+                key={order.id}
+                order={order}
+                onViewDetails={() => setSelectedOrder(order)}
+              />
             ))}
           </tbody>
         </table>
@@ -73,6 +86,12 @@ const RecentOrders = ({
       </div>
 
       {ordersContent}
+      {selectedOrder && (
+        <OrderDetails
+          order={selectedOrder}
+          onClose={() => setSelectedOrder(null)}
+        />
+      )}
     </section>
   );
 };
@@ -84,10 +103,7 @@ const TableHead = () => {
     <thead>
       <tr className="border-y border-ash bg-primary/4 font-detail text-[10px] uppercase tracking-[0.12em] text-primary/55">
         <th scope="col" className="py-3 pl-5 font-medium sm:pl-6">
-          Wash ID
-        </th>
-        <th scope="col" className="py-3 font-medium">
-          Service
+          Order
         </th>
         <th scope="col" className="py-3 pr-5 font-medium">
           Ready by
@@ -98,12 +114,15 @@ const TableHead = () => {
         <th scope="col" className="py-3 font-medium">
           Total
         </th>
+        <th scope="col" className="py-3 pr-5 font-medium">
+          Details
+        </th>
       </tr>
     </thead>
   );
 };
 
-const TableRow = ({ order }) => {
+const TableRow = ({ order, onViewDetails }) => {
   const status = formatStatus(order.status);
   const statusStyles = {
     "awaiting pickup": "bg-[#f3ead8] text-[#7d6336]",
@@ -121,6 +140,10 @@ const TableRow = ({ order }) => {
     order.estimated_ready_on,
     order.created_at,
   );
+  const serviceLabel = getServiceSummary(order);
+  const washIdLabel = formatWashId(order.wash_id);
+  const detailsAriaLabel =
+    "View details for " + serviceLabel + " " + washIdLabel;
 
   return (
     <tr className="border-y border-ash/70 text-sm transition-colors hover:bg-primary/2.5">
@@ -128,15 +151,13 @@ const TableRow = ({ order }) => {
         scope="row"
         className="py-4 pl-5 text-left font-detail text-xs font-normal sm:pl-6"
       >
-        <span className="font-medium text-primary">
-          {order.wash_id != null
-            ? `#WV-${String(order.wash_id).padStart(4, "0")}`
-            : "—"}
+        <span className="flex flex-col gap-1">
+          <span className="font-medium capitalize text-primary">
+            {serviceLabel}
+          </span>
+          <span className="text-[11px] text-primary/55">{washIdLabel}</span>
         </span>
       </th>
-      <td className="py-4 text-xs capitalize text-primary/70">
-        {order.service || "Service not specified"}
-      </td>
       <td className="py-4 pr-5 font-detail text-xs text-primary/65">
         {readyDateText}
       </td>
@@ -148,11 +169,120 @@ const TableRow = ({ order }) => {
         </span>
       </td>
       <td className="py-4 font-detail text-xs text-primary/70">
-        {formatAmount(5000)}
+        {formatAmount(order.total_amount)}
+      </td>
+      <td className="py-4 pr-5">
+        <button
+          type="button"
+          onClick={onViewDetails}
+          className="whitespace-nowrap rounded-full border border-ash px-2 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-cream"
+          aria-label={detailsAriaLabel}
+        >
+          View details
+        </button>
       </td>
     </tr>
   );
 };
+
+function OrderDetails({ order, onClose }) {
+  const services = getServices(order);
+  const washId = formatWashId(order.wash_id);
+
+  return (
+    <dialog
+      open
+      aria-modal="true"
+      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-primary/50 p-4"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      <button
+        type="button"
+        aria-label="Close order details"
+        className="absolute inset-0 h-full w-full cursor-default"
+        onClick={onClose}
+      />
+      <section
+        aria-labelledby="order-details-title"
+        className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-cream p-5 text-primary shadow-2xl sm:p-7"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-ash pb-4">
+          <div>
+            <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
+              Order details
+            </p>
+            <h2
+              id="order-details-title"
+              className="mt-1 font-display text-3xl leading-none"
+            >
+              Order summary
+            </h2>
+            <p className="mt-2 font-detail text-xs text-primary/60">{washId}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            autoFocus
+            className="rounded-full border border-ash px-3 py-1.5 text-xs text-primary transition-colors hover:bg-primary hover:text-cream"
+          >
+            Close
+          </button>
+        </div>
+
+        <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+          <OrderDetail label="Status" value={formatStatus(order.status)} />
+          <OrderDetail
+            label="Services"
+            value={services.join(", ") || "—"}
+          />
+          <OrderDetail
+            label="Ready by"
+            value={formatReadyDate(order.estimated_ready_on, order.created_at)}
+          />
+          <OrderDetail label="Total" value={formatAmount(order.total_amount)} />
+          <OrderDetail
+            label="Placed"
+            value={formatDateTime(order.created_at)}
+          />
+          <OrderDetail
+            label="Picked up"
+            value={formatDateTime(order.picked_up_on)}
+          />
+          <OrderDetail
+            label="Delivered"
+            value={formatDateTime(order.delivered_on)}
+          />
+          <OrderDetail label="Phone number" value={order.phone_number || "—"} />
+          <div className="sm:col-span-2">
+            <OrderDetail
+              label="Pickup address"
+              value={order.pickup_address || "—"}
+            />
+          </div>
+          {order.extra_message && (
+            <div className="sm:col-span-2">
+              <OrderDetail label="Extra message" value={order.extra_message} />
+            </div>
+          )}
+        </dl>
+      </section>
+    </dialog>
+  );
+}
+
+function OrderDetail({ label, value }) {
+  return (
+    <div>
+      <dt className="font-detail text-[10px] uppercase tracking-[0.14em] text-primary/50">
+        {label}
+      </dt>
+      <dd className="mt-1 wrap-break-word text-primary">{value}</dd>
+    </div>
+  );
+}
 
 function formatStatus(status = "") {
   const normalized = status.trim().toLowerCase();
@@ -174,6 +304,31 @@ function formatAmount(amount) {
     currency: "NGN",
     minimumFractionDigits: 0,
   }).format(numericAmount);
+}
+
+function getServices(order) {
+  if (Array.isArray(order.services) && order.services.length > 0) {
+    return order.services;
+  }
+  return order.service ? [order.service] : [];
+}
+
+function getServiceSummary(order) {
+  const services = getServices(order);
+  if (services.length === 0) return "Service not specified";
+
+  return `${services[0]}${services.length > 1 ? "..." : ""}`;
+}
+
+function formatWashId(value) {
+  if (value == null) return "—";
+  const washId = String(value);
+
+  if (/^\d+$/.test(washId)) {
+    return `#WV-${washId.padStart(4, "0")}`;
+  }
+
+  return `#WV-${washId.replaceAll("-", "").slice(-8).toUpperCase()}`;
 }
 
 function formatReadyDate(value, createdAt) {
@@ -198,4 +353,16 @@ function formatReadyDate(value, createdAt) {
     year: "numeric",
     timeZone: "UTC",
   }).format(readyDate);
+}
+
+function formatDateTime(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Unavailable";
+
+  return new Intl.DateTimeFormat("en-NG", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
 }
