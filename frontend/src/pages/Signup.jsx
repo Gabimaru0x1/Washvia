@@ -94,8 +94,12 @@ export default function Signup({ onClose, onSwitchMode }) {
         onClick={onClose}
         className="absolute right-5 top-5 gap-1 text-primary/55 transition-colors hover:text-primary"
       >
-        <span className="text-xl" aria-hidden="true">×</span>
-        <span className="font-detail text-[9px] uppercase tracking-[0.12em]">Close</span>
+        <span className="text-xl" aria-hidden="true">
+          ×
+        </span>
+        <span className="font-detail text-[9px] uppercase tracking-[0.12em]">
+          Close
+        </span>
       </Button>
 
       <div className="mb-7 pr-14">
@@ -117,10 +121,7 @@ export default function Signup({ onClose, onSwitchMode }) {
       )}
 
       {success ? (
-        <output
-          role="status"
-          className="mb-3 rounded-xl bg-[#dce4d8] px-4 py-3 text-sm text-primary"
-        >
+        <output className="mb-3 rounded-xl bg-[#dce4d8] px-4 py-3 text-sm text-primary">
           {success}
         </output>
       ) : (
