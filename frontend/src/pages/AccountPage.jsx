@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LuMapPin, LuMail, LuPhone, LuUserRound } from "react-icons/lu";
+import { LuMapPin, LuPhone } from "react-icons/lu";
 import { useOutletContext } from "react-router-dom";
 import TopBar from "../components/Dashboard/TopBar";
 import { updateCurrentUserProfile } from "../services/users";
@@ -19,11 +19,6 @@ const AccountPage = () => {
   const fullName = [profile?.first_name, profile?.last_name]
     .filter(Boolean)
     .join(" ");
-
-  const details = [
-    { Icon: LuUserRound, label: "Name", value: fullName || userName },
-    { Icon: LuMail, label: "Email address", value: profile?.email },
-  ];
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -67,23 +62,11 @@ const AccountPage = () => {
             <p className="font-display text-3xl leading-none text-primary">
               {fullName || userName || "Your profile"}
             </p>
-            <p className="mt-2 text-sm text-primary/60">Personal account</p>
+            <p className="mt-2 text-sm text-primary/60">
+              {profile?.email || "Email not provided"}
+            </p>
           </div>
         </div>
-
-        <dl className="grid gap-px bg-ash sm:grid-cols-2">
-          {details.map(({ Icon, label, value }) => (
-            <div key={label} className="bg-cream/70 px-5 py-5 sm:px-7">
-              <dt className="flex items-center gap-2 text-xs font-medium text-primary/55">
-                <Icon size={15} strokeWidth={1.7} />
-                {label}
-              </dt>
-              <dd className="mt-2 wrap-break-word text-sm text-primary">
-                {value || "Not provided"}
-              </dd>
-            </div>
-          ))}
-        </dl>
 
         <form onSubmit={handleSubmit} className="p-5 sm:p-7">
           <h2 className="font-display text-2xl text-primary">
