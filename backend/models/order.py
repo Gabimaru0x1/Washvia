@@ -2,7 +2,7 @@
 """Defines the ServiceReq class."""
 
 from models.base_model import BaseModel, Base
-from sqlalchemy import Column, String, DateTime, ForeignKey, Numeric
+from sqlalchemy import Column, String, Date, DateTime, ForeignKey, Numeric
 from sqlalchemy.orm import relationship
 
 
@@ -24,6 +24,7 @@ class Order(BaseModel, Base):
     service = Column(String(40), nullable=False)
     pickup_address = Column(String(128), nullable=False)
     total_amount = Column(Numeric(12, 2), nullable=True)
+    estimated_ready_on = Column(Date, nullable=True)
     status = Column(String(20), default="scheduled", nullable=False)
     picked_up_on = Column(DateTime, nullable=True)
     delivered_on = Column(DateTime, nullable=True)
