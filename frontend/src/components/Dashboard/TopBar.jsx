@@ -1,5 +1,4 @@
 import { LuCalendarPlus } from "react-icons/lu";
-import { Link } from "react-router-dom";
 
 const TopBar = ({
   userName,
@@ -7,6 +6,7 @@ const TopBar = ({
   eyebrow,
   description,
   showScheduleButton = true,
+  onSchedulePickup,
 }) => {
   const today = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
@@ -31,13 +31,14 @@ const TopBar = ({
 
       {showScheduleButton && (
         <div className="flex items-center">
-          <Link
-            to="/dashboard/washes"
+          <button
+            type="button"
+            onClick={onSchedulePickup}
             className="flex shrink-0 items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-medium text-cream transition-colors hover:bg-pine"
           >
             <LuCalendarPlus size={16} />
             <span>Schedule a pickup</span>
-          </Link>
+          </button>
         </div>
       )}
     </header>
