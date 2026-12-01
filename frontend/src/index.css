@@ -29,6 +29,34 @@
   }
 }
 
+html.home-scrollbar,
+html.dashboard-scrollbar {
+  scrollbar-color: #b8c5ac #f7f3ea;
+  scrollbar-width: thin;
+}
+
+html.home-scrollbar::-webkit-scrollbar,
+html.dashboard-scrollbar::-webkit-scrollbar {
+  width: 10px;
+}
+
+html.home-scrollbar::-webkit-scrollbar-track,
+html.dashboard-scrollbar::-webkit-scrollbar-track {
+  background: #f7f3ea;
+}
+
+html.home-scrollbar::-webkit-scrollbar-thumb,
+html.dashboard-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid #f7f3ea;
+  border-radius: 9999px;
+  background: #b8c5ac;
+}
+
+html.home-scrollbar::-webkit-scrollbar-thumb:hover,
+html.dashboard-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #364c46;
+}
+
 @layer components {
   .arrow-btn {
     @apply inline-flex items-center gap-2 py-1 pl-5 pr-1 cursor-pointer rounded-full bg-primary text-white;
