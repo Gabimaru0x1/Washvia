@@ -44,7 +44,7 @@ const AccountPage = () => {
                 <Icon size={15} strokeWidth={1.7} />
                 {label}
               </dt>
-              <dd className="mt-2 break-words text-sm text-primary">
+              <dd className="mt-2 wrap-break-word text-sm text-primary">
                 {value || "Not provided"}
               </dd>
             </div>
