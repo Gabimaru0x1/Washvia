@@ -16,6 +16,14 @@ export default function UserLanding() {
   const [logoutError, setLogoutError] = useState("");
   const successMessageTimeout = useRef(null);
 
+  useEffect(() => {
+    document.documentElement.classList.add("dashboard-scrollbar");
+
+    return () => {
+      document.documentElement.classList.remove("dashboard-scrollbar");
+    };
+  }, []);
+
   useEffect(
     () => () => window.clearTimeout(successMessageTimeout.current),
     [],
