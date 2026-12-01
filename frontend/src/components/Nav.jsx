@@ -1,4 +1,4 @@
-import ArrowButton from "./ArrowLink";
+import { LuArrowRight } from "react-icons/lu";
 import { navLinks } from "../constants";
 import { useModal } from "./modalContext";
 import MobileNav from "./MobileNav";
@@ -9,12 +9,10 @@ import { AnimatePresence } from "motion/react";
 const Nav = () => {
   const { openModal } = useModal();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [menuClosing, setMenuClosing] = useState(false);
 
   const closeMenu = () => {
     if (!menuOpen) return;
 
-    setMenuClosing(true);
     setMenuOpen(false);
   };
 
@@ -23,51 +21,92 @@ const Nav = () => {
     openModal("login");
   };
 
+  const handleSignup = () => {
+    closeMenu();
+    openModal("signup");
+  };
+
   const handleToggle = () => {
     if (menuOpen) {
-      closeMenu()
+      closeMenu();
     } else {
-      setMenuOpen(true)
+      setMenuOpen(true);
     }
   }
 
-  const usePrimaryColor = menuOpen || menuClosing;
-
   return (
-    <nav className="fixed z-1 inset-x-4 md:inset-x-8 py-5 flex items-center justify-between">
-      <a
-        href="/"
-        onClick={closeMenu}
-        className={`z-10 ${usePrimaryColor ? "text-primary" : "text-white"}`}
-      >
-        Washvia
-      </a>
+    <nav className="fixed inset-x-0 top-0 z-30 border-b border-primary/10 bg-cream/95 px-4 py-3 text-primary backdrop-blur-md sm:px-8">
+      <div className="mx-auto flex h-12 max-w-7xl items-center justify-between">
+        <a
+          href="#home"
+          onClick={closeMenu}
+          className="relative z-10 flex items-center gap-2"
+        >
+          <span className="flex size-9 items-center justify-center rounded-full border border-current font-display text-xl leading-none">
+            W
+          </span>
+          <span className="font-display text-2xl tracking-wide">washvia</span>
+        </a>
 
-      <div className="hidden md:flex gap-5 bg-white rounded-full py-1 pl-5 pr-1">
-        <ul className="flex-center gap-5">
-          {navLinks.map((item) => (
-            <li key={item.label}>
-              <a href={item.href}>{item.label}</a>
-            </li>
-          ))}
-        </ul>
+        <div className="hidden items-center gap-8 md:flex">
+          <ul className="flex h-9 items-center gap-7">
+            {navLinks.map((item) => (
+              <li key={item.label} className="flex h-full items-center">
+                <a
+                  href={item.href}
+                  className="inline-flex h-full items-center font-detail text-[10.5px] uppercase leading-none tracking-[0.14em] transition-colors hover:text-primary/60"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
 
-        <ArrowButton onClick={handleLogin}>Login</ArrowButton>
+          <button
+            type="button"
+            onClick={handleLogin}
+            className="inline-flex h-9 items-center font-detail text-[10.5px] uppercase leading-none tracking-[0.14em] transition-colors hover:text-primary/60"
+          >
+            Log in
+          </button>
+          <button
+            type="button"
+            onClick={handleSignup}
+            className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 font-detail text-[10.5px] uppercase leading-none tracking-[0.14em] text-cream transition-colors hover:bg-pine"
+          >
+            Get started
+            <LuArrowRight size={13} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="relative z-10 flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={handleLogin}
+            className="px-2 py-2 font-detail text-[10.5px] uppercase leading-none tracking-[0.12em]"
+          >
+            Log in
+          </button>
+          <button
+            type="button"
+            onClick={handleSignup}
+            className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 font-detail text-[10.5px] uppercase leading-none tracking-[0.12em] text-cream transition-colors hover:bg-pine"
+          >
+            Get started
+            <LuArrowRight size={13} aria-hidden="true" />
+          </button>
+
+          <MenuButton
+            active={menuOpen}
+            onToggle={handleToggle}
+            className="bg-primary"
+          />
+        </div>
+
+        <AnimatePresence mode="wait">
+          {menuOpen && <MobileNav onClose={closeMenu} />}
+        </AnimatePresence>
       </div>
-
-      <div className="flex-center z-10 md:hidden">
-        <ArrowButton onClick={handleLogin}>Login</ArrowButton>
-
-        <MenuButton
-          active={menuOpen}
-          onToggle={handleToggle}
-          className={`${usePrimaryColor ? "bg-primary" : "bg-white"}`}
-        />
-      </div>
-
-      <AnimatePresence mode="wait" onExitComplete={() => setMenuClosing(false)}>
-        {menuOpen && <MobileNav onClose={closeMenu} />}
-      </AnimatePresence>
     </nav>
   );
 };
