@@ -49,21 +49,21 @@ function HomePage() {
         <div className="px-3 pb-5 pt-24 sm:px-6 sm:pb-7 sm:pt-28">
           <section
             id="home"
-            className="relative isolate mx-auto flex min-h-[620px] max-w-7xl scroll-mt-24 items-end overflow-hidden rounded-[1.5rem] border-[5px] border-white bg-primary text-cream shadow-[0_24px_70px_rgba(34,61,59,0.12)] sm:min-h-[740px] lg:min-h-[min(82vh,900px)]"
+            className="relative isolate mx-auto flex min-h-155 max-w-7xl scroll-mt-24 items-end overflow-hidden rounded-[1.5rem] border-[5px] border-white bg-primary text-cream shadow-[0_24px_70px_rgba(34,61,59,0.12)] sm:min-h-[740px] lg:min-h-[min(82vh,900px)]"
           >
             <img
               src={HeroImg}
               alt="A bright laundry room with a washing machine and folded towels"
               className="absolute inset-0 -z-20 size-full object-cover object-[56%_center]"
             />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-primary/95 via-primary/45 to-primary/55" />
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-primary/95 via-primary/45 to-primary/55" />
             <div className="absolute inset-x-5 top-5 flex items-start justify-between border-b border-cream/50 pb-3 font-detail text-[9px] uppercase tracking-[0.16em] text-cream sm:inset-x-8 sm:top-7 sm:text-[10px]">
               <span className="font-display text-xl normal-case tracking-normal sm:text-2xl">
                 washvia
               </span>
-              <span className="pt-1 text-right">
-                Pickup · care · delivery
-                <span className="mt-1 block text-cream/85">
+              <span className="flex flex-col items-end pt-1 text-right">
+                <span>Pickup · care · delivery</span>
+                <span className="text-cream/85">
                   Clothing care, made simple
                 </span>
               </span>
