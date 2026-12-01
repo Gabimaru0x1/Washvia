@@ -14,6 +14,7 @@ const InputField = ({
   onTogglePassword,
   showPasswordToggle = true,
   passwordToggleLabel = "password",
+  variant = "default",
   ...inputProps
 }) => {
   const [localPasswordVisible, setLocalPasswordVisible] = useState(false);
@@ -31,6 +32,7 @@ const InputField = ({
 
   const leftPadding = Icon ? "pl-12" : "pl-5";
   const rightPadding = hasPasswordToggle ? "pr-12" : "pr-5";
+  const editorial = variant === "editorial";
 
   function handleTogglePassword() {
     if (onTogglePassword) {
@@ -61,14 +63,20 @@ const InputField = ({
       )}
 
       <div
-        className={`relative rounded-full border-2 bg-gray-100 ${
-          error ? "border-red-600" : "border-transparent focus-within:border-primary"
+        className={`relative ${
+          editorial
+            ? "rounded-none border-x-0 border-b border-t-0 bg-transparent"
+            : "rounded-full border bg-white"
+        } ${
+          error
+            ? "border-red-600"
+            : "border-ash focus-within:border-primary"
         }`}
       >
         {Icon && (
           <Icon
             aria-hidden="true"
-            className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-gray-500"
+            className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-primary/55"
           />
         )}
 
@@ -79,7 +87,9 @@ const InputField = ({
           placeholder={placeholder}
           aria-invalid={error ? true : inputProps["aria-invalid"]}
           aria-describedby={describedBy}
-          className={`block w-full rounded-full bg-transparent focus:outline-none py-3 text-black ${leftPadding} ${rightPadding} ${className}`}
+          className={`block w-full bg-transparent py-3 text-primary focus:outline-none placeholder:text-primary/45 ${
+            editorial ? "rounded-none py-4" : "rounded-full"
+          } ${leftPadding} ${rightPadding} ${className}`}
         />
 
         {hasPasswordToggle && (

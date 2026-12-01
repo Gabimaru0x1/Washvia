@@ -43,14 +43,14 @@ const MobileNav = ({ onClose }) => {
       initial="hidden"
       animate="show"
       exit="exit"
-      className="fixed inset-0 flex flex-col items-center space-y-3 overflow-y-auto bg-white pt-30 text-gray-900 md:hidden"
+      className="fixed inset-0 z-0 flex flex-col items-center space-y-5 overflow-y-auto bg-cream pt-32 text-primary md:hidden"
     >
       {navLinks.map((item) => (
         <motion.li key={item.label} variants={linkVariants}>
           <a
             href={item.href}
             onClick={onClose}
-            className="text-2xl font-medium"
+            className="font-display text-4xl transition-colors hover:text-primary/60"
           >
             {item.label}
           </a>

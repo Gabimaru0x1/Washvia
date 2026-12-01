@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 import { logout } from "../services/auth.js";
-import Dashboard from "../components/Dashboard/Dashboard.jsx";
 import Sidebar from "../components/Sidebar/Sidebar.jsx";
 
 export default function UserLanding() {
   const [profile, setProfile] = useState(null);
   const [status, setStatus] = useState("loading");
+  const [orders, setOrders] = useState([]);
+  const [ordersStatus, setOrdersStatus] = useState("loading");
+  const [ordersError, setOrdersError] = useState("");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
@@ -45,6 +47,49 @@ export default function UserLanding() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (status !== "ready") return undefined;
+
+    const controller = new AbortController();
+
+    async function loadOrders() {
+      try {
+        const response = await fetch("/api/v1/orders", {
+          credentials: "include",
+          signal: controller.signal,
+        });
+
+        if (response.status === 401) {
+          setStatus("signed-out");
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(`Could not load washes (HTTP ${response.status})`);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new TypeError("The washes response was not a list.");
+        }
+
+        setOrders(data);
+        setOrdersStatus("ready");
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Washes failed:", error);
+          setOrdersError("Could not load your washes. Try refreshing.");
+          setOrdersStatus("error");
+        }
+      }
+    }
+
+    void loadOrders();
+
+    return () => controller.abort();
+  }, [status]);
+
   async function handleLogout() {
     setIsLoggingOut(true);
     setLogoutError("");
@@ -61,31 +106,66 @@ export default function UserLanding() {
     }
   }
 
+  function handleOrderCreated(order) {
+    setOrders((currentOrders) => [order, ...currentOrders]);
+    setOrdersStatus("ready");
+    setOrdersError("");
+  }
+
   if (status === "signed-out") {
     return <Navigate to="/" replace />;
   }
 
   if (status === "loading") {
-    return <p>Loading your dashboard…</p>;
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-cream p-6 text-primary">
+        <p className="font-display text-3xl">Preparing your Washvia space…</p>
+      </main>
+    );
   }
 
   if (status === "error") {
-    return <p>Could not load your dashboard. Try refreshing.</p>;
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-cream p-6 text-primary">
+        <p role="alert" className="font-display text-3xl">
+          Could not load your dashboard. Try refreshing.
+        </p>
+      </main>
+    );
   }
 
   const firstName = profile?.first_name?.trim();
 
   return (
-    <main className="grid gap-4 p-4 grid-cols-[220px_1fr] bg-stone-100">
-      {logoutError && <p role="alert">{logoutError}</p>}
+    <main className="min-h-screen bg-cream p-3 text-primary sm:p-5 lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-5">
+      {logoutError && (
+        <p
+          className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 lg:col-span-2"
+          role="alert"
+        >
+          {logoutError}
+        </p>
+      )}
 
       <Sidebar
+        userName={firstName}
         onClick={handleLogout}
         disabled={isLoggingOut}
         text={isLoggingOut ? "Logging out…" : "Log out"}
       />
 
-      <Dashboard userName={firstName} />
+      <div className="min-w-0">
+        <Outlet
+          context={{
+            profile,
+            userName: firstName,
+            orders,
+            ordersStatus,
+            ordersError,
+            onOrderCreated: handleOrderCreated,
+          }}
+        />
+      </div>
     </main>
   );
 }

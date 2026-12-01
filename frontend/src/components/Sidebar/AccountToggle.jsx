@@ -1,26 +1,21 @@
-import { FiChevronDown, FiChevronUp } from "react-icons/fi"
-
-const AccountToggle = () => {
+const AccountToggle = ({ userName }) => {
   return (
-    <div className="border-b mb-4 mt-2 pb-4 border-stone-300">
-        <button className="flex p-0.5 hover:bg-stone-200 rounded transition-colors relative gap-2 w-full items-center cursor-pointer">
-            <img src="https://api.dicebear.com/9.x/notionists/svg" alt="avatar"  className="size-8 rounded shrink-0 bg-primary shadow "/>
-
-            <div className="text-start">
-                <span className="text-sm font-semibold block">
-                    Loading
-                </span>
-
-                <span className="text-xs block text-stone-500">
-                    zubby@washvia.com
-                </span>
-            </div>
-
-            <FiChevronDown className="absolute right-2 top-1/2 translate-y-[calc(-50%+4px)] text-xs"/>
-            <FiChevronUp className="absolute right-2 top-1/2 translate-y-[calc(-50%-4px)] text-xs"/>
-        </button>
+    <div className="mb-6 border-b border-cream/20 pb-5">
+      <div className="flex items-center gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-cream font-display text-lg text-primary">
+          {userName?.charAt(0)?.toUpperCase() || "W"}
+        </span>
+        <div className="min-w-0">
+          <span className="block truncate text-sm font-medium">
+            {userName || "Your account"}
+          </span>
+          <span className="mt-0.5 block text-xs text-cream/65">
+            Personal account
+          </span>
+        </div>
+      </div>
     </div>
-  )
-}
+  );
+};
 
-export default AccountToggle
+export default AccountToggle;

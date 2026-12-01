@@ -1,23 +1,40 @@
-import { LuLayoutDashboard, LuWashingMachine, LuUserRoundCog } from "react-icons/lu";
+import { NavLink } from "react-router-dom";
+import {
+  LuLayoutDashboard,
+  LuWashingMachine,
+  LuUserRoundCog,
+} from "react-icons/lu";
 
 const RouteSelect = () => {
+  const routes = [
+    { Icon: LuLayoutDashboard, path: "/dashboard", title: "Overview", end: true },
+    { Icon: LuWashingMachine, path: "/dashboard/washes", title: "Washes" },
+    { Icon: LuUserRoundCog, path: "/dashboard/account", title: "Account" },
+  ];
+
   return (
     <div className="space-y-1">
-      <Route Icon={LuLayoutDashboard} selected={true} title="Overview" />
-      <Route Icon={LuWashingMachine} selected={false} title="Washes" />
-      <Route Icon={LuUserRoundCog} selected={false} title="Account" />
+      <p className="mb-3 px-2 font-detail text-[9px] uppercase tracking-[0.2em] text-cream/50">
+        Workspace
+      </p>
+      {routes.map(({ Icon, path, title, end }) => (
+        <NavLink
+          key={path}
+          to={path}
+          end={end}
+          className={({ isActive }) =>
+            `flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+              isActive
+                ? "bg-cream text-primary shadow-sm"
+                : "text-cream/75 hover:bg-cream/10 hover:text-cream"
+            }`
+          }
+        >
+          <Icon size={18} strokeWidth={1.7} />
+          <span>{title}</span>
+        </NavLink>
+      ))}
     </div>
-  );
-};
-
-const Route = ({ selected, Icon, title }) => {
-  return (
-    <button
-      className={`flex items-center justify-start gap-2 w-full rounded px-2 py-1.5 text-md transition-[box-shadow_background-color_color] cursor-pointer ${selected ? "bg-white text-stone-950 shadow font-medium" : "hover:bg-stone-200 bg-transparent text-stone-500 shadow-none"}`}
-    >
-      <Icon className={selected ? "text-primary" : ""} />
-      <span>{title}</span>
-    </button>
   );
 };
 
