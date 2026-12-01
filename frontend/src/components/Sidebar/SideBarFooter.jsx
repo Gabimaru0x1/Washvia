@@ -1,20 +1,13 @@
 const SideBarFooter = ({ text, ...buttonProps }) => {
   return (
-    <div className="flex sticky top-[calc(100vh-48px-16px)] flex-col h-12 border-t px-2 border-stone-300 justify-end text-sm">
-      {/* <div className="flex items-center justify-between"> */}
-        {/* <div>
-          <p className="font-bold">Enterprise</p>
-          <p className="text-stone-500">Pay as you go</p>
-        </div> */}
-
-        <button
-          type="button"
-          {...buttonProps}
-          className="px-2 py-2 font-medium bg-stone-200 hover:bg-stone-300 transition-colors rounded-lg"
-        >
-          {text}
-        </button>
-      {/* </div> */}
+    <div className="mt-auto border-t border-cream/20 pt-4 text-sm">
+      <button
+        type="button"
+        {...buttonProps}
+        className="w-full rounded-xl px-3 py-2.5 text-center font-medium text-cream/75 transition-colors hover:bg-cream/10 hover:text-cream disabled:cursor-wait disabled:opacity-60"
+      >
+        {text}
+      </button>
     </div>
   );
 };
