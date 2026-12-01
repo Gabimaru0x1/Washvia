@@ -17,14 +17,9 @@ def order_response(order):
     """Return the order fields shown on the customer dashboard."""
     return {
         "id": order.id,
-        "wash_id": order.wash_id,
         "service": order.service,
-        "total_amount": (
-            str(order.total_amount) if order.total_amount is not None else None
-        ),
         "pickup_address": order.pickup_address,
         "status": order.status,
-        "created_at": order.created_at.isoformat(),
         "picked_up_on": (
             order.picked_up_on.isoformat() if order.picked_up_on else None
         ),
@@ -54,7 +49,6 @@ def create_order():
         user_id=user_id,
         service=service,
         pickup_address=address,
-        wash_id=data.get("wash_id"),
         status=AWAITING_PICKUP_STATUS
     )
     order.save()
@@ -86,7 +80,7 @@ def list_admin_orders():
 
 
 @orders_bp.route(
-    '/admin/orders/<order_id>/picked_up',
+    '/orders/admin/<order_id>/picked_up',
     methods=['PATCH'],
     strict_slashes=False,
 )
@@ -135,7 +129,7 @@ def mark_order_picked_up(order_id):
 
 
 @orders_bp.route(
-    '/admin/orders/<order_id>/schedule',
+    '/orders/admin/<order_id>/schedule',
     methods=['PATCH'],
     strict_slashes=False,
 )
@@ -165,7 +159,7 @@ def schedule_service(order_id):
 
 
 @orders_bp.route(
-    '/admin/orders/<order_id>/start', methods=['PATCH'], strict_slashes=False
+    '/orders/admin/<order_id>/start', methods=['PATCH'], strict_slashes=False
 )
 @login_required
 def start_service(order_id):
@@ -193,7 +187,7 @@ def start_service(order_id):
 
 
 @orders_bp.route(
-    '/admin/orders/<order_id>/ready', methods=['PATCH'], strict_slashes=False
+    '/orders/admin/<order_id>/ready', methods=['PATCH'], strict_slashes=False
 )
 @login_required
 def service_ready(order_id):
@@ -221,7 +215,7 @@ def service_ready(order_id):
 
 
 @orders_bp.route(
-    '/admin/orders/<order_id>/delivered',
+    '/orders/admin/<order_id>/delivered',
     methods=['PATCH'],
     strict_slashes=False,
 )
@@ -253,7 +247,7 @@ def service_delivered(order_id):
 
 
 @orders_bp.route(
-    '/admin/orders/<order_id>/cancel',
+    '/orders/admin/<order_id>/cancel',
     methods=["PATCH"],
     strict_slashes=False,
 )

@@ -1,35 +1,26 @@
+import React from "react";
 import { LuCalendarClock, LuWashingMachine, LuTruck } from "react-icons/lu";
 
-const StatCards = ({ orders = [], ordersStatus }) => {
-  const statusCounts = orders.reduce((counts, order) => {
-    const status = order.status?.trim().toLowerCase();
-
-    if (status === "awaiting pickup") counts.awaitingPickup += 1;
-    if (["picked_up", "scheduled", "in progress"].includes(status)) {
-      counts.inProgress += 1;
-    }
-    if (status === "ready") counts.ready += 1;
-
-    return counts;
-  }, { awaitingPickup: 0, inProgress: 0, ready: 0 });
-
+const StatCards = () => {
   return (
     <>
+      {/* <Card
+        title="Active Washes"
+        value="$120,054.24"
+        pillText="2.75%"
+        trend="Up"
+        period="From Jan 1st - Jul 31st"
+      />
       <Card
         title="Awaiting Pickup"
-        value={ordersStatus === "ready" ? statusCounts.awaitingPickup : "—"}
-        Icon={LuCalendarClock}
-      />
-      <Card
-        title="In Progress"
-        value={ordersStatus === "ready" ? statusCounts.inProgress : "—"}
-        Icon={LuWashingMachine}
-      />
-      <Card
-        title="Ready for Delivery"
-        value={ordersStatus === "ready" ? statusCounts.ready : "—"}
-        Icon={LuTruck}
-      />
+        value="$27.97"
+        pillText="1.01%"
+        trend="Down"
+        period="From Jan 1st - Jul 31st"
+      /> */}
+      <Card title="Awaiting Pickup" value="4" Icon={LuCalendarClock} />
+      <Card title="In Progress" value="5" Icon={LuWashingMachine} />
+      <Card title="Ready for Delivery" value="1" Icon={LuTruck} />
     </>
   );
 };
@@ -38,17 +29,15 @@ export default StatCards;
 
 const Card = ({ title, value, Icon }) => {
   return (
-    <div className="col-span-12 rounded-2xl border border-ash bg-white/45 p-4 sm:col-span-4 sm:p-5">
-      <div className="flex items-center gap-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/8 text-primary">
-          <Icon size={21} strokeWidth={1.6} />
+    <div className="p-4 col-span-4 rounded-lg border border-stone-300">
+      <div className="flex items-center gap-2">
+        <span className="text-xl flex items-center font-medium px-2 py-1 rounded">
+          <Icon size={25} />
         </span>
 
         <div>
-          <h3 className="text-xs font-medium text-primary/60">{title}</h3>
-          <p className="mt-1 font-display text-3xl leading-none text-primary">
-            {value}
-          </p>
+          <h3 className="text-stone-500 text-sm font-medium">{title}</h3>
+          <p className="text-2xl font-semibold">{value}</p>
         </div>
       </div>
     </div>

@@ -12,7 +12,6 @@ export default function AuthFields({
   passwordError,
   passwordVisible,
   onTogglePassword,
-  variant = "default",
 }) {
   const id = useId();
 
@@ -29,7 +28,6 @@ export default function AuthFields({
         placeholder="Email address"
         icon={FiMail}
         error={emailError}
-        variant={variant}
         required
       />
 
@@ -46,7 +44,6 @@ export default function AuthFields({
         passwordVisible={passwordVisible}
         onTogglePassword={onTogglePassword}
         passwordToggleLabel={isSignup ? "both passwords" : "password"}
-        variant={variant}
         required
       />
     </>

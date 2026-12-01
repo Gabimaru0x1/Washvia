@@ -1,6 +1,6 @@
 const AUTH_URL = "/api/v1/auth";
 
-export async function getCsrfToken() {
+async function getCsrfToken() {
   const response = await fetch(`${AUTH_URL}/csrf/`);
 
   if (!response.ok) {

@@ -47,41 +47,38 @@ export default function Login({ onClose, onSwitchMode }) {
   }
 
   return (
-    <section className="relative flex w-full max-w-md flex-col rounded-[1.75rem] border border-primary/10 bg-cream px-6 py-10 text-primary shadow-2xl sm:px-10">
+    <section className="relative flex-center flex-col lg:w-lg md:w-md w-sm h-[70%] bg-white rounded-lg">
       <Button
         type="button"
         onClick={onClose}
-        className="absolute right-5 top-5 gap-1 text-primary/55 transition-colors hover:text-primary"
+        className="absolute right-9 top-5 gap-1"
       >
-        <span className="text-xl" aria-hidden="true">×</span>
-        <span className="font-detail text-[9px] uppercase tracking-[0.12em]">Close</span>
+        <span className="text-2xl" aria-hidden="true">
+          ×
+        </span>
+        <span>Close</span>
       </Button>
 
-      <div className="mb-8 pr-14">
-        <p className="font-detail text-[9px] uppercase tracking-[0.18em] text-primary/50">
-          Washvia · Clothing care
-        </p>
-        <h1 className="mt-4 font-display text-5xl font-medium leading-none">
-          Welcome back.
-        </h1>
-        <p className="mt-3 max-w-xs text-sm leading-6 text-primary/60">
-          Sign in to arrange a pickup and follow your wash.
-        </p>
-      </div>
+      <div className="relative w-full mb-6 text-center">
+        <h1 className="text-2xl font-bold">Log In</h1>
 
-      {error && (
-        <p role="alert" className="mb-4 text-sm text-red-700">
-          {error}
-        </p>
-      )}
+        {error && (
+          <p
+            role="alert"
+            className="absolute top-8 left-25 mb-3 text-red-500 text-[13px]"
+          >
+            {error}
+          </p>
+        )}
+      </div>
 
       <form
         noValidate
         onSubmit={handleSubmit}
         onChange={handleFormChange}
-        className="w-full"
+        className="mx-auto w-full max-w-xs"
       >
-        <div className="mb-7 space-y-3">
+        <div className="mb-5 space-y-3">
           <AuthFields
             email={email}
             setEmail={setEmail}
@@ -89,27 +86,26 @@ export default function Login({ onClose, onSwitchMode }) {
             setPassword={setPassword}
             emailError={fieldErrors.email}
             passwordError={fieldErrors.password || passwordError}
-            variant="editorial"
           />
         </div>
 
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full bg-primary px-4 py-3 text-cream transition-colors hover:bg-pine"
+          className="w-full bg-primary px-4 py-3 text-white"
         >
           {isSubmitting ? "Logging in…" : "Log in"}
         </Button>
 
-        <div className="mt-6 flex items-center justify-center gap-1">
-          <p className="text-sm text-primary/55">New to Washvia?</p>
+        <div className="flex-center gap-1">
+          <p className="text-sm mt-5 text-gray-500">Don't have an account?</p>
           <Button
             type="button"
             onClick={onSwitchMode}
             disabled={isSubmitting}
-            className="text-sm text-primary underline underline-offset-4"
+            className="text-sm mt-5 text-gray-500 underline"
           >
-            Create an account
+            Sign Up
           </Button>
         </div>
       </form>

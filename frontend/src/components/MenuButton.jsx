@@ -23,8 +23,6 @@ const MenuButton = ({ active, onToggle, className = "" }) => {
       <motion.button
         initial={false}
         onClick={handleToggle}
-        aria-label={active ? "Close menu" : "Open menu"}
-        aria-expanded={active}
         className={`relative cursor-pointer h-11 w-11 rounded-full bg-white/0 transition-colors hover:bg-white/20 ${className}`}
         animate={active ? "open" : "closed"}
         disabled={isDisabled}

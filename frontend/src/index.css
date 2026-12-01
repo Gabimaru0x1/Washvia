@@ -1,20 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500&display=swap");
-
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #223d3b; /* Washvia green */
-  --color-pine: #364c46; /* Pale Pine */
-  --color-cream: #f7f3ea;
-  --color-ash: #d7d1c9;
-  --color-ink: #231f20;
-
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-subtitle: "Space Grotesk", "Inter", sans-serif;
-  --font-detail: "IBM Plex Mono", ui-monospace, monospace;
+  /* --color-primary: #003A26; */
+  --color-primary: #223d3b;
   --font-inter: "Inter", sans-serif;
   --font-outfit: "Outfit", sans-serif;
 }
@@ -25,7 +15,7 @@
   }
 
   button {
-    @apply cursor-pointer;
+    @apply cursor-pointer
   }
 }
 
@@ -39,10 +29,10 @@
   }
 
   .flex-center {
-    @apply flex justify-center items-center;
+    @apply flex justify-center items-center
   }
 
   .menu-btn {
-    @apply absolute h-0.75 bg-white rounded-full;
+    @apply absolute h-0.75 bg-white rounded-full
   }
 }

@@ -7,6 +7,8 @@ import Button from "../components/Button";
 import { validateForm } from "../utils/validateForm";
 
 const MIN_PASSWORD_LENGTH = 6;
+const PHONE_PATTERN = /^\d{11}$/;
+
 export default function Signup({ onClose, onSwitchMode }) {
   const id = useId();
   const [email, setEmail] = useState("");
@@ -65,14 +67,13 @@ export default function Signup({ onClose, onSwitchMode }) {
     setFieldErrors(nextFieldErrors);
 
     if (Object.keys(nextFieldErrors).length > 0) return;
-    if (isPasswordTooShort || !passwordsMatch) return;
+    if (!isPhoneValid || isPasswordTooShort || !passwordsMatch) return;
 
     setIsSubmitting(true);
 
     try {
       await signup({
         email,
-        first_name: firstName.trim(),
         // phone_number: phoneNumber,
         password,
       });
@@ -88,49 +89,41 @@ export default function Signup({ onClose, onSwitchMode }) {
   }
 
   return (
-    <section className="relative flex max-h-[calc(100vh-3rem)] w-full max-w-lg flex-col overflow-y-auto rounded-[1.75rem] border border-primary/10 bg-cream px-6 py-10 text-primary shadow-2xl sm:px-10">
+    <section className="relative flex-center flex-col lg:w-lg md:w-md w-sm h-[90%] bg-white rounded-lg">
       <Button
         type="button"
         onClick={onClose}
-        className="absolute right-5 top-5 gap-1 text-primary/55 transition-colors hover:text-primary"
+        className="absolute right-9 top-5 gap-1"
       >
-        <span className="text-xl" aria-hidden="true">×</span>
-        <span className="font-detail text-[9px] uppercase tracking-[0.12em]">Close</span>
+        <span className="text-2xl" aria-hidden="true">
+          ×
+        </span>
+        <span>Close</span>
       </Button>
 
-      <div className="mb-7 pr-14">
-        <p className="font-detail text-[9px] uppercase tracking-[0.18em] text-primary/50">
-          Join the Washvia routine
-        </p>
-        <h1 className="mt-4 font-display text-5xl font-medium leading-none">
-          Make room in your day.
-        </h1>
-        <p className="mt-3 max-w-sm text-sm leading-6 text-primary/60">
-          A few details to get your clothing care started.
-        </p>
+      <div className="relative w-full mb-6 text-center">
+        <h1 className="text-2xl font-bold">Sign Up</h1>
+
+        {error && (
+          <p
+            role="alert"
+            className="absolute top-8 left-25 mb-3 text-red-500 text-[13px]"
+          >
+            {error}
+          </p>
+        )}
       </div>
 
-      {error && (
-        <p role="alert" className="mb-4 text-sm text-red-700">
-          {error}
-        </p>
-      )}
-
       {success ? (
-        <output
-          role="status"
-          className="mb-3 rounded-xl bg-[#dce4d8] px-4 py-3 text-sm text-primary"
-        >
-          {success}
-        </output>
+        <output className="mb-3 text-green-500 text-[13px]">{success}</output>
       ) : (
         <form
           noValidate
           onSubmit={handleSubmit}
           onChange={handleFormChange}
-          className="w-full"
+          className="mx-auto w-full max-w-xs"
         >
-          <div className="mb-7 space-y-3">
+          <div className="mb-5 space-y-3">
             <InputField
               id={`${id}-first-name`}
               htmlFor={`${id}-first-name`}
@@ -142,7 +135,6 @@ export default function Signup({ onClose, onSwitchMode }) {
               placeholder="First name"
               error={fieldErrors.firstName || firstNameError}
               icon={FiUser}
-              variant="editorial"
               required
             />
 
@@ -153,7 +145,6 @@ export default function Signup({ onClose, onSwitchMode }) {
               setPassword={setPassword}
               emailError={fieldErrors.email}
               passwordError={fieldErrors.password || passwordError}
-              variant="editorial"
               passwordVisible={passwordsVisible}
               onTogglePassword={togglePasswords}
               isSignup
@@ -186,27 +177,26 @@ export default function Signup({ onClose, onSwitchMode }) {
               error={fieldErrors.confirmPassword || confirmPasswordError}
               passwordVisible={passwordsVisible}
               showPasswordToggle={false}
-              variant="editorial"
               required
             />
           </div>
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-primary px-4 py-3 text-cream transition-colors hover:bg-pine"
+            className="w-full bg-primary px-4 py-3 text-white"
           >
             {isSubmitting ? "Creating account…" : "Create account"}
           </Button>
         </form>
       )}
 
-      <div className="mt-6 flex items-center justify-center gap-1">
-        <p className="text-sm text-primary/55">Already with Washvia?</p>
+      <div className="mt-5 flex-center gap-1">
+        <p className="text-sm text-gray-500">Already have an account?</p>
         <Button
           type="button"
           onClick={onSwitchMode}
           disabled={isSubmitting}
-          className="text-sm text-primary underline underline-offset-4"
+          className="text-sm text-gray-500 underline"
         >
           Log In
         </Button>
