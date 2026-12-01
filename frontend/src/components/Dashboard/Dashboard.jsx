@@ -3,11 +3,17 @@ import TopBar from './TopBar'
 import Grid from './Grid'
 
 const Dashboard = () => {
-  const { userName, orders, ordersStatus, ordersError } = useOutletContext();
+  const {
+    userName,
+    orders,
+    ordersStatus,
+    ordersError,
+    onOpenPickupModal,
+  } = useOutletContext();
 
   return (
     <div className="min-w-0 py-2 lg:py-1">
-        <TopBar userName={userName} />
+        <TopBar userName={userName} onSchedulePickup={onOpenPickupModal} />
         <section className="relative my-6 min-h-48 overflow-hidden rounded-2xl bg-primary sm:min-h-56">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_50%,rgba(247,243,234,0.12),transparent_38%)]" />
           <div className="absolute -right-10 top-1/2 hidden size-64 -translate-y-1/2 rounded-full border border-cream/10 shadow-[0_0_0_18px_rgba(247,243,234,0.025),0_0_0_42px_rgba(247,243,234,0.02)] sm:block" />
