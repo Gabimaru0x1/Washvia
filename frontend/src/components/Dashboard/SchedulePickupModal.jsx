@@ -21,7 +21,6 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
   const [extraMessage, setExtraMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestError, setRequestError] = useState("");
-  const [requestSuccess, setRequestSuccess] = useState("");
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -39,7 +38,6 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
         : [...currentServices, service],
     );
     setRequestError("");
-    setRequestSuccess("");
   }
 
   async function handleSubmit(event) {
@@ -48,7 +46,6 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
 
     setIsSubmitting(true);
     setRequestError("");
-    setRequestSuccess("");
 
     try {
       const order = await createOrder({
@@ -58,9 +55,6 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
         extra_message: extraMessage.trim(),
       });
       onOrderCreated(order);
-      setServices([]);
-      setExtraMessage("");
-      setRequestSuccess("Your pickup request has been received.");
     } catch (error) {
       console.error("Pickup request failed:", error);
       setRequestError(error.message);
@@ -149,6 +143,11 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm font-medium">
               Phone number <span className="text-red-700">*</span>
+              <span className="mt-1 block text-xs font-normal text-primary/55">
+                {profile?.phone_number?.trim()
+                  ? "Defaults to your saved number. Changes apply to this pickup only."
+                  : "This number will be saved to your profile for next time."}
+              </span>
               <input
                 type="tel"
                 name="phone_number"
@@ -163,6 +162,11 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
             </label>
             <label className="block text-sm font-medium">
               Pickup address <span className="text-red-700">*</span>
+              <span className="mt-1 block text-xs font-normal text-primary/55">
+                {profile?.address?.trim()
+                  ? "Defaults to your saved address. Changes apply to this pickup only."
+                  : "This address will be saved to your profile for next time."}
+              </span>
               <input
                 type="text"
                 name="pickup_address"
@@ -196,12 +200,6 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
               {requestError}
             </p>
           )}
-          {requestSuccess && (
-            <output className="text-sm text-primary">
-              {requestSuccess}
-            </output>
-          )}
-
           <div className="flex justify-end border-t border-ash pt-4">
             <button
               type="submit"
