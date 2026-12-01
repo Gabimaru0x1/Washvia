@@ -5,16 +5,22 @@ from flask_login import login_required, current_user
 from . import orders_bp
 from models.order import Order
 from models import storage
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 
 ADMIN_ACCESS_ERROR = "Admin access required."
 ORDER_NOT_FOUND_ERROR = "Order not found."
 AWAITING_PICKUP_STATUS = "Awaiting pickup"
+DEFAULT_READY_TIMEFRAME_DAYS = 5
 
 
 def order_response(order):
     """Return the order fields shown on the customer dashboard."""
+    estimated_ready_on = order.estimated_ready_on or (
+        order.created_at.date()
+        + timedelta(days=DEFAULT_READY_TIMEFRAME_DAYS)
+    )
+
     return {
         "id": order.id,
         "wash_id": order.wash_id,
@@ -22,6 +28,7 @@ def order_response(order):
         "total_amount": (
             str(order.total_amount) if order.total_amount is not None else None
         ),
+        "estimated_ready_on": estimated_ready_on.isoformat(),
         "pickup_address": order.pickup_address,
         "status": order.status,
         "created_at": order.created_at.isoformat(),
@@ -83,6 +90,47 @@ def list_admin_orders():
 
     orders = storage.get_all_orders()
     return jsonify([order_response(order) for order in orders])
+
+
+@orders_bp.route(
+    '/admin/orders/<order_id>/estimate-ready',
+    methods=['PATCH'],
+    strict_slashes=False,
+)
+@login_required
+def set_estimated_ready_date(order_id):
+    """Set the estimated ready date for an order as an administrator."""
+    if current_user.role != "admin":
+        return jsonify(error=ADMIN_ACCESS_ERROR), 403
+
+    data = request.get_json()
+    date_value = (
+        data.get("estimated_ready_on") if isinstance(data, dict) else None
+    )
+    if not isinstance(date_value, str):
+        return (
+            jsonify(
+                error="Enter an estimated ready date in YYYY-MM-DD format."
+            ),
+            400,
+        )
+
+    try:
+        estimated_ready_on = date.fromisoformat(date_value)
+    except ValueError:
+        return jsonify(error="Enter a valid estimated ready date."), 400
+
+    if estimated_ready_on.isoformat() != date_value:
+        return jsonify(error="Use YYYY-MM-DD format."), 400
+
+    order = storage.get(Order, order_id)
+    if order is None:
+        return jsonify(error=ORDER_NOT_FOUND_ERROR), 404
+
+    order.estimated_ready_on = estimated_ready_on
+    order.save()
+
+    return jsonify(order_response(order)), 200
 
 
 @orders_bp.route(
