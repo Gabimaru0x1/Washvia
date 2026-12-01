@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { logout } from "../services/auth.js";
 import Sidebar from "../components/Sidebar/Sidebar.jsx";
@@ -11,8 +11,15 @@ export default function UserLanding() {
   const [ordersStatus, setOrdersStatus] = useState("loading");
   const [ordersError, setOrdersError] = useState("");
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  const successMessageTimeout = useRef(null);
+
+  useEffect(
+    () => () => window.clearTimeout(successMessageTimeout.current),
+    [],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -108,10 +115,34 @@ export default function UserLanding() {
     }
   }
 
+  function showSuccessMessage(message) {
+    setSuccessMessage(message);
+    window.clearTimeout(successMessageTimeout.current);
+    successMessageTimeout.current = window.setTimeout(
+      () => setSuccessMessage(""),
+      4000,
+    );
+  }
+
   function handleOrderCreated(order) {
+    setProfile((currentProfile) => {
+      if (!currentProfile) return currentProfile;
+
+      return {
+        ...currentProfile,
+        address: currentProfile.address?.trim()
+          ? currentProfile.address
+          : order.pickup_address,
+        phone_number: currentProfile.phone_number?.trim()
+          ? currentProfile.phone_number
+          : order.phone_number,
+      };
+    });
     setOrders((currentOrders) => [order, ...currentOrders]);
     setOrdersStatus("ready");
     setOrdersError("");
+    setIsPickupModalOpen(false);
+    showSuccessMessage("Pickup request submitted successfully.");
   }
 
   if (status === "signed-out") {
@@ -157,6 +188,15 @@ export default function UserLanding() {
       />
 
       <div className="min-w-0">
+        {successMessage && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-40 rounded-xl bg-primary px-5 py-3 text-sm text-cream shadow-xl"
+          >
+            {successMessage}
+          </p>
+        )}
         <Outlet
           context={{
             profile,
@@ -164,6 +204,8 @@ export default function UserLanding() {
             orders,
             ordersStatus,
             ordersError,
+            onProfileUpdated: setProfile,
+            onShowSuccessMessage: showSuccessMessage,
             onOrderCreated: handleOrderCreated,
             onOpenPickupModal: () => setIsPickupModalOpen(true),
           }}
