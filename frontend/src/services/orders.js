@@ -1,6 +1,11 @@
 import { getCsrfToken } from "./auth";
 
-export async function createOrder({ service, pickup_address }) {
+export async function createOrder({
+  services,
+  phone_number,
+  pickup_address,
+  extra_message
+}) {
   const csrfToken = await getCsrfToken();
   const response = await fetch("/api/v1/orders", {
     method: "POST",
@@ -9,7 +14,12 @@ export async function createOrder({ service, pickup_address }) {
       "Content-Type": "application/json",
       "X-CSRFToken": csrfToken,
     },
-    body: JSON.stringify({ service, pickup_address }),
+    body: JSON.stringify({
+      services,
+      phone_number,
+      pickup_address,
+      extra_message,
+    }),
   });
 
   if (!response.ok) {
