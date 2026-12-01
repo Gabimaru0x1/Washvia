@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { logout } from "../services/auth.js";
 import Sidebar from "../components/Sidebar/Sidebar.jsx";
+import SchedulePickupModal from "../components/Dashboard/SchedulePickupModal.jsx";
 
 export default function UserLanding() {
   const [profile, setProfile] = useState(null);
@@ -9,6 +10,7 @@ export default function UserLanding() {
   const [orders, setOrders] = useState([]);
   const [ordersStatus, setOrdersStatus] = useState("loading");
   const [ordersError, setOrdersError] = useState("");
+  const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
@@ -163,9 +165,17 @@ export default function UserLanding() {
             ordersStatus,
             ordersError,
             onOrderCreated: handleOrderCreated,
+            onOpenPickupModal: () => setIsPickupModalOpen(true),
           }}
         />
       </div>
+      {isPickupModalOpen && (
+        <SchedulePickupModal
+          profile={profile}
+          onClose={() => setIsPickupModalOpen(false)}
+          onOrderCreated={handleOrderCreated}
+        />
+      )}
     </main>
   );
 }
