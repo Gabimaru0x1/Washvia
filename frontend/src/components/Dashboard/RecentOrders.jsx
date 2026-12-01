@@ -20,7 +20,10 @@ const RecentOrders = ({
     );
   } else if (ordersStatus === "error") {
     ordersContent = (
-      <p className="border-t border-ash px-6 py-8 text-sm text-red-800" role="alert">
+      <p
+        className="border-t border-ash px-6 py-8 text-sm text-red-800"
+        role="alert"
+      >
         {ordersError || "Could not load your washes."}
       </p>
     );
@@ -36,7 +39,7 @@ const RecentOrders = ({
   } else {
     ordersContent = (
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] table-auto border-collapse text-left">
+        <table className="w-full min-w-180 table-auto border-collapse text-left">
           <TableHead />
           <tbody>
             {visibleOrders.map((order) => (
@@ -80,11 +83,21 @@ const TableHead = () => {
   return (
     <thead>
       <tr className="border-y border-ash bg-primary/4 font-detail text-[10px] uppercase tracking-[0.12em] text-primary/55">
-        <th scope="col" className="py-3 pl-5 font-medium sm:pl-6">Wash ID</th>
-        <th scope="col" className="py-3 font-medium">Service</th>
-        <th scope="col" className="py-3 font-medium">Total</th>
-        <th scope="col" className="py-3 font-medium">Status</th>
-        <th scope="col" className="py-3 pr-5 font-medium">Placed</th>
+        <th scope="col" className="py-3 pl-5 font-medium sm:pl-6">
+          Wash ID
+        </th>
+        <th scope="col" className="py-3 font-medium">
+          Service
+        </th>
+        <th scope="col" className="py-3 pr-5 font-medium">
+          Ready by
+        </th>
+        <th scope="col" className="py-3 font-medium">
+          Status
+        </th>
+        <th scope="col" className="py-3 font-medium">
+          Total
+        </th>
       </tr>
     </thead>
   );
@@ -104,40 +117,38 @@ const TableRow = ({ order }) => {
 
   const statusClass =
     statusStyles[status.trim().toLowerCase()] ?? "bg-stone-100 text-stone-700";
-  const placedDate = order.created_at
-    ? new Date(order.created_at)
-    : null;
-  const placedDateText =
-    placedDate && !Number.isNaN(placedDate.getTime())
-      ? new Intl.DateTimeFormat("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        }).format(placedDate)
-      : "Date unavailable";
+  const readyDateText = formatReadyDate(
+    order.estimated_ready_on,
+    order.created_at,
+  );
 
   return (
     <tr className="border-y border-ash/70 text-sm transition-colors hover:bg-primary/2.5">
-      <th scope="row" className="py-4 pl-5 text-left font-detail text-xs font-normal sm:pl-6">
+      <th
+        scope="row"
+        className="py-4 pl-5 text-left font-detail text-xs font-normal sm:pl-6"
+      >
         <span className="font-medium text-primary">
           {order.wash_id != null
-  ? `#WV-${String(order.wash_id).padStart(4, "0")}`
-  : "—"}
+            ? `#WV-${String(order.wash_id).padStart(4, "0")}`
+            : "—"}
         </span>
       </th>
       <td className="py-4 text-xs capitalize text-primary/70">
         {order.service || "Service not specified"}
       </td>
-      <td className="py-4 font-detail text-xs text-primary/70">
-        {formatAmount(order.total_amount)}
+      <td className="py-4 pr-5 font-detail text-xs text-primary/65">
+        {readyDateText}
       </td>
       <td className="py-4">
-        <span className={`${statusClass} inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium`}>
+        <span
+          className={`${statusClass} inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium`}
+        >
           {status}
         </span>
       </td>
-      <td className="py-4 pr-5 font-detail text-xs text-primary/65">
-        {placedDateText}
+      <td className="py-4 font-detail text-xs text-primary/70">
+        {formatAmount(5000)}
       </td>
     </tr>
   );
@@ -161,5 +172,30 @@ function formatAmount(amount) {
   return new Intl.NumberFormat("en-NG", {
     style: "currency",
     currency: "NGN",
+    minimumFractionDigits: 0,
   }).format(numericAmount);
+}
+
+function formatReadyDate(value, createdAt) {
+  let readyDate;
+
+  if (value != null) {
+    readyDate = new Date(`${value}T00:00:00Z`);
+  } else if (createdAt) {
+    readyDate = new Date(createdAt);
+    if (!Number.isNaN(readyDate.getTime())) {
+      readyDate.setUTCDate(readyDate.getUTCDate() + 5);
+    }
+  } else {
+    return "Pending";
+  }
+
+  if (Number.isNaN(readyDate.getTime())) return "Unavailable";
+
+  return new Intl.DateTimeFormat("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(readyDate);
 }
