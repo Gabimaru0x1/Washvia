@@ -12,6 +12,17 @@ ADMIN_ACCESS_ERROR = "Admin access required."
 ORDER_NOT_FOUND_ERROR = "Order not found."
 AWAITING_PICKUP_STATUS = "Awaiting pickup"
 DEFAULT_READY_TIMEFRAME_DAYS = 5
+AVAILABLE_SERVICES = {
+    "Wash & Fold",
+    "Dry Cleaning",
+    "Ironing",
+    "Stain Removal",
+    "Sneaker Wash",
+    "Rust Removal",
+    "Duvet Wash",
+    "Towel Wash",
+    "Bedsheet Wash",
+}
 
 
 def order_response(order):
@@ -24,12 +35,14 @@ def order_response(order):
     return {
         "id": order.id,
         "wash_id": order.wash_id,
-        "service": order.service,
+        "services": order.services,
+        "phone_number": order.phone_number,
         "total_amount": (
             str(order.total_amount) if order.total_amount is not None else None
         ),
         "estimated_ready_on": estimated_ready_on.isoformat(),
         "pickup_address": order.pickup_address,
+        "extra_message": order.extra_message,
         "status": order.status,
         "created_at": order.created_at.isoformat(),
         "picked_up_on": (
@@ -41,29 +54,105 @@ def order_response(order):
     }
 
 
+def _get_requested_services(data):
+    """Normalize and validate the services requested in an order payload."""
+    requested_services = data.get("services")
+
+    if not isinstance(requested_services, list):
+        return None
+    if any(
+        not isinstance(service, str) or not service.strip()
+        for service in requested_services
+    ):
+        return None
+
+    services = list(
+        dict.fromkeys(service.strip() for service in requested_services)
+    )
+    if not services or any(
+        service not in AVAILABLE_SERVICES for service in services
+    ):
+        return None
+    return services
+
+
+def _clean_text_field(
+    data,
+    field,
+    text_error,
+    required_error=None,
+    too_long_error=None,
+    max_length=None,
+):
+    """Clean a text field and return any validation error."""
+    value = data.get(field, "")
+    if not isinstance(value, str):
+        return None, text_error
+
+    value = value.strip()
+    if required_error is not None and not value:
+        return None, required_error
+    if max_length is not None and len(value) > max_length:
+        return None, too_long_error
+    return value, None
+
+
 @orders_bp.route('/orders', methods=['POST'], strict_slashes=False)
 @login_required
 def create_order():
     """Request a service for the signed-in customer."""
     data = request.get_json()
 
-    if not data:
+    if not isinstance(data, dict):
         return jsonify({'error': 'No service requested'}), 400
 
-    user_id = current_user.id
-    service = data.get("service")
-    address = data.get("pickup_address")
+    services = _get_requested_services(data)
+    if services is None:
+        return jsonify(error="Select one or more valid services."), 400
 
-    if not address:
-        return jsonify({'error': 'Enter a pick up address'}), 400
+    address, error = _clean_text_field(
+        data,
+        "pickup_address",
+        "Enter a pick up address",
+        required_error="Enter a pick up address",
+        too_long_error="Pickup address must be 128 characters or fewer.",
+        max_length=128,
+    )
+    if error:
+        return jsonify(error=error), 400
+
+    phone_number, error = _clean_text_field(
+        data,
+        "phone_number",
+        "Enter a phone number.",
+        required_error="Enter a phone number.",
+        too_long_error="Phone number must be 20 characters or fewer.",
+        max_length=20,
+    )
+    if error:
+        return jsonify(error=error), 400
+
+    extra_message, error = _clean_text_field(
+        data,
+        "extra_message",
+        "Extra message must be text.",
+        too_long_error="Extra message must be 2000 characters or fewer.",
+        max_length=2000,
+    )
+    if error:
+        return jsonify(error=error), 400
 
     order = Order(
-        user_id=user_id,
-        service=service,
+        user_id=current_user.id,
+        services=services,
+        phone_number=phone_number,
         pickup_address=address,
+        extra_message=extra_message or None,
         wash_id=data.get("wash_id"),
         status=AWAITING_PICKUP_STATUS
     )
+    if order.wash_id is None:
+        setattr(order, "wash_id", order.id)
     order.save()
 
     return jsonify(order_response(order)), 201
