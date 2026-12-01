@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   LuArrowRight,
   LuCalendarDays,
@@ -17,26 +18,52 @@ import { useModal } from "../components/modalContext";
 import Login from "./Login";
 import Signup from "./Signup";
 
-const Home = () => (
-  <ModalProvider
-    modals={{
-      login: (closeModal, openModal) => (
-        <Login
-          onClose={closeModal}
-          onSwitchMode={() => openModal("signup")}
-        />
-      ),
-      signup: (closeModal, openModal) => (
-        <Signup
-          onClose={closeModal}
-          onSwitchMode={() => openModal("login")}
-        />
-      ),
-    }}
-  >
-    <HomePage />
-  </ModalProvider>
+function LoginModal({ closeModal, openModal }) {
+  return (
+    <Login
+      onClose={closeModal}
+      onSwitchMode={() => openModal("signup")}
+    />
+  );
+}
+
+function SignupModal({ closeModal, openModal }) {
+  return (
+    <Signup
+      onClose={closeModal}
+      onSwitchMode={() => openModal("login")}
+    />
+  );
+}
+
+const renderLoginModal = (closeModal, openModal) => (
+  <LoginModal closeModal={closeModal} openModal={openModal} />
 );
+
+const renderSignupModal = (closeModal, openModal) => (
+  <SignupModal closeModal={closeModal} openModal={openModal} />
+);
+
+const Home = () => {
+  useEffect(() => {
+    document.documentElement.classList.add("home-scrollbar");
+
+    return () => {
+      document.documentElement.classList.remove("home-scrollbar");
+    };
+  }, []);
+
+  return (
+    <ModalProvider
+      modals={{
+        login: renderLoginModal,
+        signup: renderSignupModal,
+      }}
+    >
+      <HomePage />
+    </ModalProvider>
+  );
+};
 
 function HomePage() {
   const { openModal } = useModal();
@@ -49,7 +76,7 @@ function HomePage() {
         <div className="px-3 pb-5 pt-24 sm:px-6 sm:pb-7 sm:pt-28">
           <section
             id="home"
-            className="relative isolate mx-auto flex min-h-155 max-w-7xl scroll-mt-24 items-end overflow-hidden rounded-[1.5rem] border-[5px] border-white bg-primary text-cream shadow-[0_24px_70px_rgba(34,61,59,0.12)] sm:min-h-[740px] lg:min-h-[min(82vh,900px)]"
+            className="relative isolate mx-auto flex min-h-155 max-w-7xl scroll-mt-24 items-end overflow-hidden rounded-3xl border-[5px] border-white bg-primary text-cream shadow-[0_24px_70px_rgba(34,61,59,0.12)] sm:min-h-185 lg:min-h-[min(82vh,900px)]"
           >
             <img
               src={HeroImg}
@@ -141,14 +168,14 @@ function HomePage() {
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
-              <article className="group relative min-h-[360px] overflow-hidden rounded-2xl bg-primary sm:min-h-[440px]">
+              <article className="group relative min-h-90 overflow-hidden rounded-2xl bg-primary sm:min-h-110">
                 <img
                   src={FoldingImg}
                   alt="A woman folding clean clothes at a table"
                   loading="lazy"
                   className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/30 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-primary/95 via-primary/30 to-transparent" />
                 <div className="absolute inset-x-5 bottom-5 text-cream sm:inset-x-6 sm:bottom-6">
                   <p className="font-detail text-[9px] uppercase tracking-[0.16em] text-cream/90">
                     Care that fits real life
@@ -167,7 +194,7 @@ function HomePage() {
                 </div>
               </article>
 
-              <article className="flex min-h-[360px] flex-col justify-between rounded-2xl bg-[#f2f1ed] p-5 sm:min-h-[440px] sm:p-7">
+              <article className="flex min-h-90 flex-col justify-between rounded-2xl bg-[#f2f1ed] p-5 sm:min-h-110 sm:p-7">
                 <div>
                   <p className="font-detail text-[10.5px] uppercase tracking-[0.16em] text-primary/65">
                     Our approach
@@ -187,7 +214,7 @@ function HomePage() {
                 </ul>
               </article>
 
-              <article className="flex min-h-[360px] flex-col justify-between rounded-2xl bg-[#dce4d8] p-5 sm:min-h-[440px] sm:p-7">
+              <article className="flex min-h-90 flex-col justify-between rounded-2xl bg-[#dce4d8] p-5 sm:min-h-110 sm:p-7">
                 <div>
                   <p className="font-detail text-[10.5px] uppercase tracking-[0.16em] text-primary/65">
                     One considered routine
@@ -293,14 +320,14 @@ function HomePage() {
                 description="Choose from the available care services."
                 Icon={LuShirt}
               />
-              <article className="relative min-h-[260px] overflow-hidden rounded-2xl bg-primary text-cream md:row-span-1">
+              <article className="relative min-h-65 overflow-hidden rounded-2xl bg-primary text-cream md:row-span-1">
                 <img
                   src={StudioImg}
                   alt="Laundry equipment at a clothing care studio"
                   loading="lazy"
                   className="absolute inset-0 size-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/40 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-primary/95 via-primary/40 to-transparent" />
                 <div className="absolute inset-x-4 bottom-4">
                   <span className="font-detail text-[9px] tracking-[0.16em] text-cream/90">
                     IN THOUGHTFUL CARE
@@ -334,8 +361,8 @@ function HomePage() {
             <SectionLabel dark>What we offer</SectionLabel>
             <div className="grid gap-5 py-8 sm:grid-cols-[1fr_auto] sm:items-end sm:py-10">
               <h2 className="font-subtitle text-5xl font-medium leading-none tracking-tight sm:text-7xl">
-                Services
-                <span className="ml-2 align-top font-detail text-xs text-[#b8c5ac]">
+                Services{" "}
+                <span className="align-top font-detail text-xs text-[#b8c5ac]">
                   (04)
                 </span>
               </h2>
@@ -344,14 +371,14 @@ function HomePage() {
                 attention, choose the care that suits your day.
               </p>
             </div>
-            <div className="relative min-h-[260px] overflow-hidden rounded-2xl sm:min-h-[400px]">
+            <div className="relative min-h-65 overflow-hidden rounded-2xl sm:min-h-100">
               <img
                 src={FacilityImg}
                 alt="Blue towels inside commercial washing machines"
                 loading="lazy"
                 className="absolute inset-0 size-full object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/85 via-primary/45 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-r from-primary/85 via-primary/45 to-transparent" />
               <p className="absolute bottom-5 left-5 max-w-xl font-display text-4xl leading-[0.92] text-cream sm:bottom-8 sm:left-8 sm:text-6xl">
                 Good care, from the first wash.
               </p>
@@ -460,7 +487,7 @@ function SectionLabel({ children, dark = false }) {
         dark ? "border-cream/25 text-cream/85" : "border-ash text-primary/65"
       }`}
     >
-      <span className="size-1.5 rounded-[2px] bg-[#b8c5ac]" />
+      <span className="size-1.5 rounded-xs bg-[#b8c5ac]" />
       {children}
     </div>
   );
@@ -468,7 +495,7 @@ function SectionLabel({ children, dark = false }) {
 
 function BrandMark() {
   return (
-    <div className="relative size-[104px] shrink-0">
+    <div className="relative size-26 shrink-0">
       <span className="absolute left-0 top-0 size-16 rounded-full bg-[#b8c5ac]" />
       <span className="absolute left-5 top-5 size-16 rounded-full border-2 border-cream bg-primary" />
       <span className="absolute left-10 top-10 flex size-16 items-center justify-center rounded-full border-2 border-cream bg-[#dce4d8] font-display text-3xl text-primary">
@@ -500,7 +527,7 @@ function DetailBlock({ title, description }) {
 
 function ProcessCard({ number, title, description, Icon }) {
   return (
-    <article className="flex min-h-[260px] flex-col justify-between rounded-2xl bg-white/70 p-5 sm:p-6">
+    <article className="flex min-h-65 flex-col justify-between rounded-2xl bg-white/70 p-5 sm:p-6">
       <div className="flex items-center justify-between">
         <span className="font-detail text-[10.5px] tracking-[0.15em] text-primary/65">
           {number}
@@ -519,7 +546,7 @@ function ProcessCard({ number, title, description, Icon }) {
 
 function ServiceCard({ Icon, number, title, description }) {
   return (
-    <article className="rounded-xl border border-cream/15 bg-white/[0.045] p-4 transition-colors hover:bg-white/[0.09] sm:p-5">
+    <article className="rounded-xl border border-cream/15 bg-white/4.5 p-4 transition-colors hover:bg-white/9 sm:p-5">
       <div className="flex items-center justify-between">
         <span className="flex size-10 items-center justify-center rounded-full bg-cream/10 text-cream">
           <Icon size={18} strokeWidth={1.6} />
