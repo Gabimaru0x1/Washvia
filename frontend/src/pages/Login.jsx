@@ -4,7 +4,7 @@ import AuthFields from "../components/AuthFields";
 import Button from "../components/Button";
 import { validateForm } from "../utils/validateForm";
 
-export default function Login({ onClose, onSwitchMode }) {
+ const Login = ({ onClose, onSwitchMode }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -143,7 +143,6 @@ export default function Login({ onClose, onSwitchMode }) {
               Forgot password?
             </Button>
 
-
             <Button
               type="button"
               onClick={onSwitchMode}
@@ -158,3 +157,5 @@ export default function Login({ onClose, onSwitchMode }) {
     </div>
   );
 }
+
+export default Login;
