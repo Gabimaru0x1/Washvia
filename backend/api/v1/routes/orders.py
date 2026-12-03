@@ -28,8 +28,10 @@ WASH_ID = 0
 
 def order_response(order):
     """Return the order fields shown on the customer dashboard."""
-    estimated_ready_on = order.estimated_ready_on or (
-        order.created_at.date()
+    estimated_ready_on = (
+        order.estimated_ready_on
+        or order.requested_ready_on
+        or order.created_at.date()
         + timedelta(days=DEFAULT_READY_TIMEFRAME_DAYS)
     )
 
@@ -42,6 +44,11 @@ def order_response(order):
             str(order.total_amount) if order.total_amount is not None else None
         ),
         "estimated_ready_on": estimated_ready_on.isoformat(),
+        "requested_ready_on": (
+            order.requested_ready_on.isoformat()
+            if order.requested_ready_on
+            else None
+        ),
         "pickup_address": order.pickup_address,
         "extra_message": order.extra_message,
         "status": order.status,
@@ -98,66 +105,115 @@ def _clean_text_field(
     return value, None
 
 
+def _parse_requested_ready_date(value):
+    """Parse and validate the optional requested ready date."""
+    if value in (None, ""):
+        return None, None
+    if not isinstance(value, str):
+        return None, "Enter a requested ready date in YYYY-MM-DD format."
+
+    try:
+        ready_date = date.fromisoformat(value)
+    except ValueError:
+        return None, "Enter a valid requested ready date."
+    if ready_date.isoformat() != value:
+        return None, "Use YYYY-MM-DD format for the ready date."
+    if ready_date < date.today():
+        return None, "Requested ready date cannot be in the past."
+    return ready_date, None
+
+
+def _validate_order_data(data):
+    """Validate and normalize the fields needed to create an order."""
+    services = _get_requested_services(data)
+    if services is None:
+        return None, "Select one or more valid services."
+
+    text_fields = (
+        (
+            "pickup_address",
+            "Enter a pick up address",
+            "Enter a pick up address",
+            "Pickup address must be 128 characters or fewer.",
+            128,
+        ),
+        (
+            "phone_number",
+            "Enter a phone number.",
+            "Enter a phone number.",
+            "Phone number must be 11 characters or fewer.",
+            11,
+        ),
+        (
+            "extra_message",
+            "Extra message must be text.",
+            None,
+            "Extra message must be 2000 characters or fewer.",
+            2000,
+        ),
+    )
+    cleaned_fields = {}
+    for (
+        field,
+        text_error,
+        required_error,
+        too_long_error,
+        max_length,
+    ) in text_fields:
+        value, error = _clean_text_field(
+            data,
+            field,
+            text_error,
+            required_error=required_error,
+            too_long_error=too_long_error,
+            max_length=max_length,
+        )
+        if error:
+            return None, error
+        cleaned_fields[field] = value
+
+    requested_ready_on, error = _parse_requested_ready_date(
+        data.get("requested_ready_on")
+    )
+    if error:
+        return None, error
+
+    return {
+        "services": services,
+        "address": cleaned_fields["pickup_address"],
+        "phone_number": cleaned_fields["phone_number"],
+        "extra_message": cleaned_fields["extra_message"],
+        "requested_ready_on": requested_ready_on,
+    }, None
+
+
 @orders_bp.route('/orders', methods=['POST'], strict_slashes=False)
 @login_required
 def create_order():
     """Request a service for the signed-in customer."""
-    global WASH_ID
 
     data = request.get_json()
 
     if not isinstance(data, dict):
         return jsonify({'error': 'No service requested'}), 400
 
-    services = _get_requested_services(data)
-    if services is None:
-        return jsonify(error="Select one or more valid services."), 400
-
-    address, error = _clean_text_field(
-        data,
-        "pickup_address",
-        "Enter a pick up address",
-        required_error="Enter a pick up address",
-        too_long_error="Pickup address must be 128 characters or fewer.",
-        max_length=128,
-    )
-    if error:
-        return jsonify(error=error), 400
-
-    phone_number, error = _clean_text_field(
-        data,
-        "phone_number",
-        "Enter a phone number.",
-        required_error="Enter a phone number.",
-        too_long_error="Phone number must be 20 characters or fewer.",
-        max_length=20,
-    )
-    if error:
-        return jsonify(error=error), 400
-
-    extra_message, error = _clean_text_field(
-        data,
-        "extra_message",
-        "Extra message must be text.",
-        too_long_error="Extra message must be 2000 characters or fewer.",
-        max_length=2000,
-    )
-    if error:
-        return jsonify(error=error), 400
+    order_data, error = _validate_order_data(data)
+    if order_data is None or error:
+        return jsonify(error=error or "Invalid order data."), 400
 
     if not (current_user.address or "").strip():
-        current_user.address = address
+        current_user.address = order_data["address"]
     if not (current_user.phone_number or "").strip():
-        current_user.phone_number = phone_number
+        current_user.phone_number = order_data["phone_number"]
 
-    WASH_ID += 1
     order = Order(
         user_id=current_user.id,
-        services=services,
-        phone_number=phone_number,
-        pickup_address=address,
-        extra_message=extra_message or None,
-        wash_id=WASH_ID,
+        services=order_data["services"],
+        phone_number=order_data["phone_number"],
+        pickup_address=order_data["address"],
+        extra_message=order_data["extra_message"] or None,
+        requested_ready_on=order_data["requested_ready_on"],
+        wash_id=storage.next_wash_id(),
         status=AWAITING_PICKUP_STATUS
     )
     order.save()
@@ -172,6 +228,62 @@ def list_orders():
     orders = storage.get_orders_for_user(current_user.id)
 
     return jsonify([order_response(order) for order in orders])
+
+
+@orders_bp.route(
+    '/orders/<order_id>',
+    methods=['PATCH'],
+    strict_slashes=False,
+)
+@login_required
+def update_customer_order(order_id):
+    """Edit a customer's order while it is awaiting pickup."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="Provide the updated pickup details."), 400
+
+    order = storage.get(Order, order_id)
+    if order is None or order.user_id != current_user.id:
+        return jsonify(error=ORDER_NOT_FOUND_ERROR), 404
+    if order.status != AWAITING_PICKUP_STATUS:
+        return jsonify(
+            error="Orders can only be edited while awaiting pickup."
+        ), 409
+
+    order_data, error = _validate_order_data(data)
+    if order_data is None or error:
+        return jsonify(error=error or "Invalid order data."), 400
+
+    order.services = order_data["services"]
+    order.phone_number = order_data["phone_number"]
+    order.pickup_address = order_data["address"]
+    order.extra_message = order_data["extra_message"] or None
+    order.requested_ready_on = order_data["requested_ready_on"]
+    order.save()
+
+    return jsonify(order_response(order)), 200
+
+
+@orders_bp.route(
+    '/orders/<order_id>',
+    methods=['DELETE'],
+    strict_slashes=False,
+)
+@login_required
+def cancel_customer_order(order_id):
+    """Cancel a customer's order while it is awaiting pickup."""
+    order = storage.get(Order, order_id)
+    if order is None or order.user_id != current_user.id:
+        return jsonify(error=ORDER_NOT_FOUND_ERROR), 404
+    if order.status != AWAITING_PICKUP_STATUS:
+        return jsonify(
+            error="Orders can only be cancelled while awaiting pickup."
+        ), 409
+
+    order.status = "Cancelled"
+    order.save()
+
+    return jsonify(order_response(order)), 200
 
 
 @orders_bp.route('/admin/orders', methods=['GET'], strict_slashes=False)
@@ -236,31 +348,13 @@ def set_estimated_ready_date(order_id):
 )
 @login_required
 def mark_order_picked_up(order_id):
-    """Record the pickup date and mark an order as picked up.
+    """Record the current pickup time and mark an order as scheduled.
 
-    Require the order to be awaiting pickup and the JSON body to contain
-    a valid ``picked_up_on`` date in YYYY-MM-DD format.
-
-    Return the updated order as JSON on success. Return 400 for a missing
-    or invalid pickup date in a parsed JSON body, 403 for a non-admin user,
-    404 if the order does not exist, or 409 if it is not awaiting pickup.
+    Return the updated order as JSON on success. Return 403 for a non-admin
+    user, 404 if the order does not exist, or 409 if it is not awaiting pickup.
     """
     if current_user.role != "admin":
         return jsonify(error=ADMIN_ACCESS_ERROR), 403
-
-    data = request.get_json()
-    pickup_date = data.get("picked_up_on") if isinstance(data, dict) else None
-
-    if not isinstance(pickup_date, str):
-        return jsonify(error="Enter a pickup date in YYYY-MM-DD format."), 400
-
-    try:
-        picked_up_on = date.fromisoformat(pickup_date)
-    except ValueError:
-        return jsonify(error="Enter a valid date in YYYY-MM-DD format."), 400
-
-    if picked_up_on.isoformat() != pickup_date:
-        return jsonify(error="Use YYYY-MM-DD format."), 400
 
     order = storage.get(Order, order_id)
     if order is None:
@@ -268,40 +362,10 @@ def mark_order_picked_up(order_id):
 
     if order.status != AWAITING_PICKUP_STATUS:
         return jsonify(
-            error="Only orders awaiting pickup can be marked picked up."
+            error="Only picked up orders can be scheduled."
         ), 409
 
-    order.picked_up_on = picked_up_on
-    order.status = "picked_up"
-    order.save()
-
-    return jsonify(order_response(order)), 200
-
-
-@orders_bp.route(
-    '/admin/orders/<order_id>/schedule',
-    methods=['PATCH'],
-    strict_slashes=False,
-)
-@login_required
-def schedule_service(order_id):
-    """Mark a picked-up order as scheduled and return it as JSON.
-
-    Return 403 for a non-admin user, 404 if the order does not exist,
-    or 409 if the order has not been marked picked up.
-    """
-    if current_user.role != "admin":
-        return jsonify(error=ADMIN_ACCESS_ERROR), 403
-
-    order = storage.get(Order, order_id)
-    if order is None:
-        return jsonify(error=ORDER_NOT_FOUND_ERROR), 404
-
-    if order.status != "picked_up":
-        return jsonify(
-            error="Only picked-up orders can be scheduled."
-        ), 409
-
+    order.picked_up_on = datetime.now(timezone.utc).replace(tzinfo=None)
     order.status = "scheduled"
     order.save()
 
