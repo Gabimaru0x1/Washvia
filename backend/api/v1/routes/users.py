@@ -10,6 +10,9 @@ def profile_response(user):
         "email": user.email,
         "phone_number": user.phone_number,
         "address": user.address,
+        "email_order_updates": user.email_order_updates,
+        "sms_order_updates": user.sms_order_updates,
+        "whatsapp_order_updates": user.whatsapp_order_updates,
     }
 
 
@@ -22,32 +25,60 @@ def get_current_user():
 @dashboard_bp.route('/me', methods=['PATCH'], strict_slashes=False)
 @login_required
 def update_current_user():
-    """Update the signed-in user's phone number and pickup address."""
+    """Update the signed-in user's contact details and update preferences."""
     data = request.get_json(silent=True)
     if not isinstance(data, dict) or not data:
         return jsonify(error="Provide profile details to update."), 400
 
-    field_limits = {"phone_number": 20, "address": 256}
-    if any(field not in field_limits for field in data):
-        return jsonify(
-            error="Only phone number and address can be updated."
-        ), 400
-
-    updates = {}
-    for field, value in data.items():
-        if not isinstance(value, str):
-            return jsonify(error=f"{field} must be text."), 400
-
-        value = value.strip()
-        if len(value) > field_limits[field]:
-            message = (
-                f"{field} must be {field_limits[field]} characters or fewer."
-            )
-            return jsonify(error=message), 400
-        updates[field] = value
+    updates, error = _validate_profile_updates(data, current_user.phone_number)
+    if error:
+        return jsonify(error=error), 400
 
     for field, value in updates.items():
         setattr(current_user, field, value)
     current_user.save()
 
     return jsonify(profile_response(current_user))
+
+
+def _validate_profile_updates(data, existing_phone_number):
+    text_field_limits = {"phone_number": 11, "address": 256}
+    boolean_fields = {
+        "email_order_updates",
+        "sms_order_updates",
+        "whatsapp_order_updates",
+    }
+    allowed_fields = text_field_limits.keys() | boolean_fields
+    if any(field not in allowed_fields for field in data):
+        return None, "Unsupported profile field."
+
+    updates = {}
+    for field, value in data.items():
+        if field in boolean_fields:
+            if not isinstance(value, bool):
+                return None, f"{field} must be a boolean."
+            updates[field] = value
+            continue
+
+        if not isinstance(value, str):
+            return None, f"{field} must be text."
+
+        value = value.strip()
+        if len(value) > text_field_limits[field]:
+            message = (
+                f"{field} must be {text_field_limits[field]} "
+                "characters or fewer."
+            )
+            return None, message
+        updates[field] = value
+
+    phone_number = updates.get("phone_number", existing_phone_number) or ""
+    if (
+        updates.get("sms_order_updates")
+        or updates.get("whatsapp_order_updates")
+    ) and not phone_number.strip():
+        return None, (
+            "Add a phone number before opting in to SMS or WhatsApp updates."
+        )
+
+    return updates, None
