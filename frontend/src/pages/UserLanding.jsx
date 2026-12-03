@@ -11,6 +11,8 @@ export default function UserLanding() {
   const [ordersStatus, setOrdersStatus] = useState("loading");
   const [ordersError, setOrdersError] = useState("");
   const [isPickupModalOpen, setIsPickupModalOpen] = useState(false);
+  const [pickupModalMode, setPickupModalMode] = useState("new");
+  const [pickupModalOrder, setPickupModalOrder] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -150,7 +152,33 @@ export default function UserLanding() {
     setOrdersStatus("ready");
     setOrdersError("");
     setIsPickupModalOpen(false);
+    setPickupModalMode("new");
+    setPickupModalOrder(null);
     showSuccessMessage("Pickup request submitted successfully.");
+  }
+
+  function handleOrderUpdated(order) {
+    setOrders((currentOrders) =>
+      currentOrders.map((currentOrder) =>
+        currentOrder.id === order.id ? order : currentOrder,
+      ),
+    );
+    setIsPickupModalOpen(false);
+    setPickupModalMode("new");
+    setPickupModalOrder(null);
+    showSuccessMessage("Pickup request updated.");
+  }
+
+  function openPickupModal(mode = "new", order = null) {
+    setPickupModalMode(mode);
+    setPickupModalOrder(order);
+    setIsPickupModalOpen(true);
+  }
+
+  function closePickupModal() {
+    setIsPickupModalOpen(false);
+    setPickupModalMode("new");
+    setPickupModalOrder(null);
   }
 
   if (status === "signed-out") {
@@ -215,15 +243,20 @@ export default function UserLanding() {
             onProfileUpdated: setProfile,
             onShowSuccessMessage: showSuccessMessage,
             onOrderCreated: handleOrderCreated,
-            onOpenPickupModal: () => setIsPickupModalOpen(true),
+            onOrderUpdated: handleOrderUpdated,
+            onEditOrder: (order) => openPickupModal("edit", order),
+            onOpenPickupModal: () => openPickupModal(),
           }}
         />
       </div>
       {isPickupModalOpen && (
         <SchedulePickupModal
           profile={profile}
-          onClose={() => setIsPickupModalOpen(false)}
+          initialOrder={pickupModalOrder}
+          mode={pickupModalMode}
+          onClose={closePickupModal}
           onOrderCreated={handleOrderCreated}
+          onOrderUpdated={handleOrderUpdated}
         />
       )}
     </main>
