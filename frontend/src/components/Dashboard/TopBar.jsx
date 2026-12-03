@@ -22,7 +22,7 @@ const TopBar = ({
           {eyebrow || today}
         </p>
         <h1 className="font-display text-4xl leading-none tracking-tight text-primary sm:text-5xl">
-          {title || (userName ? `Good morning, ${userName}.` : "Good morning.")}
+          {title || (userName ? `Good evening, ${userName}.` : "Good morning.")}
         </h1>
         <p className="mt-2 text-sm text-primary/65">
           {description || "Your laundry is in good hands."}
@@ -37,7 +37,7 @@ const TopBar = ({
             className="flex shrink-0 items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-medium text-cream transition-colors hover:bg-pine"
           >
             <LuCalendarPlus size={16} />
-            <span>Schedule a pickup</span>
+            <span>Request a pickup</span>
           </button>
         </div>
       )}
