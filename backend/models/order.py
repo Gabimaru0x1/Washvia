@@ -38,6 +38,7 @@ class Order(BaseModel, Base):
     extra_message = Column(Text, nullable=True)
     total_amount = Column(Numeric(12, 2), nullable=True)
     estimated_ready_on = Column(Date, nullable=True)
+    requested_ready_on = Column(Date, nullable=True)
     status = Column(String(20), default="scheduled", nullable=False)
     picked_up_on = Column(DateTime, nullable=True)
     delivered_on = Column(DateTime, nullable=True)
