@@ -30,7 +30,7 @@ const WashesPage = () => {
     <div className="min-w-0 py-2 lg:py-1">
       <TopBar
         title="Your washes"
-        eyebrow="YOUR ORDERS"
+        eyebrow="WASH HISTORY"
         description="Request a pickup and follow each wash as it moves through care."
         onSchedulePickup={onOpenPickupModal}
       />
@@ -38,14 +38,14 @@ const WashesPage = () => {
       <section className="mb-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/50">
+            {/* <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/50">
               Order history
-            </p>
+            </p> */}
             <h2 className="mt-1 font-display text-3xl leading-none">
               Every wash, in view
             </h2>
           </div>
-          <span className="text-xs text-primary/55">
+          <span className="text-sm text-primary/55">
             {orders.length} {orders.length === 1 ? "wash" : "washes"}
           </span>
         </div>
@@ -84,8 +84,10 @@ const WashesPage = () => {
 
 function formatStatus(status = "") {
   const normalized = status.trim().toLowerCase();
-  if (normalized === "picked_up") return "Picked up";
+  if (normalized === "scheduled") return "Scheduled";
   if (normalized === "awaiting pickup") return "Awaiting pickup";
+  if (normalized === "in progress") return "In progress";
+  if (normalized === "ready") return "Ready";
 
   return normalized.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
