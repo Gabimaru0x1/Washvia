@@ -15,7 +15,7 @@ const AboutSection = () => {
         <div className="mt-8 flex flex-col items-center gap-8 sm:flex-row sm:justify-between">
           <BrandMark />
           <div className="w-full max-w-4xl text-right">
-            <h2 className="max-w-4xl font-subtitle text-[26px] font-medium leading-[1.05] tracking-tight sm:text-[40px]">
+            <h2 className="max-w-4xl font-subtitle text-4xl font-medium leading-[1.05] tracking-tight sm:text-6xl">
               More than a laundry service — a considered care partner for your
               everyday.
             </h2>
