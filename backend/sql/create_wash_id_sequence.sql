@@ -1,0 +1,9 @@
+CREATE TABLE wash_id_sequence (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY
+) ENGINE=InnoDB;
+
+INSERT INTO wash_id_sequence (id)
+SELECT MAX(CAST(wash_id AS UNSIGNED))
+FROM orders
+WHERE wash_id REGEXP '^[0-9]+$'
+HAVING MAX(CAST(wash_id AS UNSIGNED)) > 0;
