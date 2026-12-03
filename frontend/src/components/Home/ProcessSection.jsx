@@ -1,5 +1,12 @@
 import { SectionLabel, ProcessCard } from "./SectionParts";
-import { LuCalendarDays, LuShirt, LuCircleCheck, LuSparkles } from "react-icons/lu";
+import {
+  LuCalendarDays,
+  LuCircleCheck,
+  LuClock3,
+  LuMapPin,
+  LuShirt,
+  LuSparkles,
+} from "react-icons/lu";
 import StudioImg from "../../assets/wash-studio.jpg";
 
 const ProcessSection = () => {
@@ -61,6 +68,31 @@ const ProcessSection = () => {
             description="Your clothes return, ready for your routine."
             Icon={LuSparkles}
           />
+          <aside className="grid min-h-65 gap-5 rounded-2xl bg-white/70 p-5 sm:p-6 md:col-span-3 md:grid-cols-[1fr_auto] md:items-center">
+            <div>
+              <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/55">
+                Pickup details
+              </p>
+              <h3 className="mt-1 font-display text-2xl leading-tight text-primary sm:text-3xl">
+                Pickup availability varies by request.
+              </h3>
+              <p className="mt-2 max-w-2xl text-sm leading-5 text-primary/75">
+                Share your pickup address when you request service, and add any
+                timing preferences in the optional notes. Follow your request
+                status from your dashboard.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 md:justify-end">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 px-3 py-2 text-xs text-primary/75">
+                <LuMapPin size={14} />
+                Pickup address
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 px-3 py-2 text-xs text-primary/75">
+                <LuClock3 size={14} />
+                Timing preferences
+              </span>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
