@@ -1,0 +1,2 @@
+ALTER TABLE users
+ADD COLUMN whatsapp_order_updates BOOLEAN NOT NULL DEFAULT FALSE;
