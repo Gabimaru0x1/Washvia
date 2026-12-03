@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
+import {
+  LuCalendarDays,
+  LuCircleCheck,
+  LuSparkles,
+  LuTruck,
+  LuWashingMachine,
+} from "react-icons/lu";
+import { cancelOrder } from "../../services/orders";
 
 const RecentOrders = ({
   orders = [],
@@ -10,6 +18,8 @@ const RecentOrders = ({
   eyebrow = "The latest",
   showViewAll = true,
 }) => {
+  const { onEditOrder, onOrderUpdated, onShowSuccessMessage } =
+    useOutletContext();
   const visibleOrders = limit ? orders.slice(0, limit) : orders;
   const [selectedOrder, setSelectedOrder] = useState(null);
   let ordersContent;
@@ -68,9 +78,9 @@ const RecentOrders = ({
     <section className="col-span-12 overflow-hidden rounded-2xl border border-ash bg-white/45">
       <div className="flex items-center justify-between px-5 py-5 sm:px-6">
         <div>
-          <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/50">
+          {/* <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/50">
             {eyebrow}
-          </p>
+          </p> */}
           <h3 className="mt-1 font-display text-3xl leading-none text-primary">
             {title}
           </h3>
@@ -90,6 +100,15 @@ const RecentOrders = ({
         <OrderDetails
           order={selectedOrder}
           onClose={() => setSelectedOrder(null)}
+          onEdit={() => {
+            setSelectedOrder(null);
+            onEditOrder(selectedOrder);
+          }}
+          onOrderUpdated={(order) => {
+            setSelectedOrder(order);
+            onOrderUpdated(order);
+          }}
+          onShowSuccessMessage={onShowSuccessMessage}
         />
       )}
     </section>
@@ -136,10 +155,7 @@ const TableRow = ({ order, onViewDetails }) => {
 
   const statusClass =
     statusStyles[status.trim().toLowerCase()] ?? "bg-stone-100 text-stone-700";
-  const readyDateText = formatReadyDate(
-    order.estimated_ready_on,
-    order.created_at,
-  );
+  const readyDateText = formatReadyDate(order.estimated_ready_on);
   const serviceLabel = getServiceSummary(order);
   const washIdLabel = formatWashId(order.wash_id);
   const detailsAriaLabel =
@@ -185,9 +201,36 @@ const TableRow = ({ order, onViewDetails }) => {
   );
 };
 
-function OrderDetails({ order, onClose }) {
+function OrderDetails({
+  order,
+  onClose,
+  onEdit,
+  onOrderUpdated,
+  onShowSuccessMessage,
+}) {
   const services = getServices(order);
   const washId = formatWashId(order.wash_id);
+  const status = order.status?.trim().toLowerCase();
+  const canEditOrCancel = status === "awaiting pickup";
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+
+  async function handleCancel() {
+    if (isCancelling || !window.confirm(`Cancel wash ${washId}?`)) return;
+
+    setIsCancelling(true);
+    setCancelError("");
+    try {
+      const updatedOrder = await cancelOrder(order.id);
+      onOrderUpdated(updatedOrder);
+      onShowSuccessMessage("Pickup request cancelled.");
+    } catch (error) {
+      console.error("Pickup cancellation failed:", error);
+      setCancelError(error.message);
+    } finally {
+      setIsCancelling(false);
+    }
+  }
 
   return (
     <dialog
@@ -211,14 +254,14 @@ function OrderDetails({ order, onClose }) {
       >
         <div className="flex items-start justify-between gap-4 border-b border-ash pb-4">
           <div>
-            <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
+            {/* <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
               Order details
-            </p>
+            </p> */}
             <h2
               id="order-details-title"
               className="mt-1 font-display text-3xl leading-none"
             >
-              Order summary
+              Order details
             </h2>
             <p className="mt-2 font-detail text-xs text-primary/60">{washId}</p>
           </div>
@@ -232,6 +275,42 @@ function OrderDetails({ order, onClose }) {
           </button>
         </div>
 
+        <OrderTimeline order={order} />
+
+        {(canEditOrCancel) && (
+          <section className="mt-5 rounded-xl border border-ash bg-white/55 p-4">
+            {canEditOrCancel && (
+              <>
+                <p className="text-xs leading-5 text-primary/65">
+                  You can edit or cancel this request until it is picked up.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={onEdit}
+                    className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-cream transition-colors hover:bg-pine"
+                  >
+                    Edit request
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    disabled={isCancelling}
+                    className="rounded-full border border-red-300 px-4 py-2 text-xs font-medium text-red-800 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isCancelling ? "Cancelling…" : "Cancel request"}
+                  </button>
+                </div>
+              </>
+            )}
+            {cancelError && (
+              <p role="alert" className="mt-3 text-sm text-red-800">
+                {cancelError}
+              </p>
+            )}
+          </section>
+        )}
+
         <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
           <OrderDetail label="Status" value={formatStatus(order.status)} />
           <OrderDetail
@@ -240,8 +319,14 @@ function OrderDetails({ order, onClose }) {
           />
           <OrderDetail
             label="Ready by"
-            value={formatReadyDate(order.estimated_ready_on, order.created_at)}
+            value={formatReadyDate(order.estimated_ready_on)}
           />
+          {order.requested_ready_on && (
+            <OrderDetail
+              label="Requested ready date"
+              value={formatReadyDate(order.requested_ready_on)}
+            />
+          )}
           <OrderDetail label="Total" value={formatAmount(order.total_amount)} />
           <OrderDetail
             label="Placed"
@@ -270,6 +355,102 @@ function OrderDetails({ order, onClose }) {
         </dl>
       </section>
     </dialog>
+  );
+}
+
+function OrderTimeline({ order }) {
+  const status = order.status?.trim().toLowerCase();
+  const cancelled = status === "cancelled";
+  const currentStep = {
+    "awaiting pickup": 0,
+    picked_up: 1,
+    scheduled: 2,
+    "in progress": 2,
+    ready: 3,
+    delivered: 4,
+  }[status];
+  const steps = [
+    { label: "Requested", Icon: LuCalendarDays, date: order.created_at },
+    { label: "Picked up", Icon: LuTruck, date: order.picked_up_on },
+    { label: "In care", Icon: LuWashingMachine },
+    { label: "Ready", Icon: LuSparkles },
+    { label: "Delivered", Icon: LuCircleCheck, date: order.delivered_on },
+  ];
+
+  return (
+    <section className="mt-5 rounded-xl border border-ash bg-white/55 p-4 sm:p-5">
+      <h3 className="font-display text-xl leading-none text-primary">
+        Order progress
+      </h3>
+      {cancelled && (
+        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          This request was cancelled.
+        </p>
+      )}
+      <ol aria-label="Order progress" className="mt-4">
+        {steps.map(({ label, Icon, date }, index) => {
+          const isComplete = cancelled
+            ? index === 0
+            : currentStep !== undefined && index < currentStep;
+          const isCurrent = !cancelled && currentStep === index;
+          let stepClassName = "border border-ash bg-cream text-primary/40";
+          if (isComplete) {
+            stepClassName = "bg-[#dce4d8] text-primary";
+          }
+          if (isCurrent) {
+            stepClassName = "bg-primary text-cream";
+          }
+
+          return (
+            <li
+              key={label}
+              aria-current={isCurrent ? "step" : undefined}
+              className="relative flex gap-3 pb-4 last:pb-0"
+            >
+              <span className="relative flex w-8 shrink-0 justify-center">
+                {index < steps.length - 1 &&
+                  !cancelled &&
+                  currentStep !== undefined &&
+                  index < currentStep && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 -bottom-4 left-1/2 w-px -translate-x-1/2 bg-primary/45"
+                    />
+                  )}
+                <span
+                  className={`relative z-10 flex size-8 items-center justify-center rounded-full ${stepClassName}`}
+                >
+                  <Icon size={15} strokeWidth={1.7} />
+                </span>
+              </span>
+              <span className="flex min-h-8 flex-col justify-center">
+                <span
+                  className={`text-sm ${
+                    isCurrent || isComplete
+                      ? "font-medium text-primary"
+                      : "text-primary/50"
+                  }`}
+                >
+                  {label}
+                  {isCurrent && (
+                    <span className="ml-2 text-xs font-normal text-primary/55">
+                      Current
+                    </span>
+                  )}
+                </span>
+                {date && (isComplete || isCurrent) && (
+                  <span className="mt-0.5 text-xs text-primary/55">
+                    {label === "Picked up"
+                      ? formatTimelineDate(date)
+                      : formatDateTime(date)}
+                  </span>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -331,20 +512,9 @@ function formatWashId(value) {
   return `#WV-${washId.replaceAll("-", "").slice(-8).toUpperCase()}`;
 }
 
-function formatReadyDate(value, createdAt) {
-  let readyDate;
-
-  if (value != null) {
-    readyDate = new Date(`${value}T00:00:00Z`);
-  } else if (createdAt) {
-    readyDate = new Date(createdAt);
-    if (!Number.isNaN(readyDate.getTime())) {
-      readyDate.setUTCDate(readyDate.getUTCDate() + 5);
-    }
-  } else {
-    return "Pending";
-  }
-
+function formatReadyDate(value) {
+  if (!value) return "Pending";
+  const readyDate = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(readyDate.getTime())) return "Unavailable";
 
   return new Intl.DateTimeFormat("en-NG", {
@@ -364,5 +534,20 @@ function formatDateTime(value) {
   return new Intl.DateTimeFormat("en-NG", {
     dateStyle: "medium",
     timeStyle: "short",
+  }).format(date);
+}
+
+function formatTimelineDate(value) {
+  if (!value) return "—";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDateTime(value);
+
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "Unavailable";
+
+  return new Intl.DateTimeFormat("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
   }).format(date);
 }
