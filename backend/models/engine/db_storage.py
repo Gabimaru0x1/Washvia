@@ -4,7 +4,7 @@ SQLAlchemy.
 """
 
 from os import getenv
-from sqlalchemy import create_engine, desc
+from sqlalchemy import create_engine, desc, text
 from sqlalchemy.orm import sessionmaker, scoped_session
 from models.base_model import Base
 from models.order import Order
@@ -20,8 +20,6 @@ class DBStorage:
         __engine: The SQLAlchemy engine instance.
         __session: The SQLAlchemy session instance.
     """
-
-    __engine = None
     __session = None
 
     def __init__(self):
@@ -32,6 +30,14 @@ class DBStorage:
         db_name = getenv('WASHVIA_MYSQL_DB')
         connection_url = f'mysql+mysqldb://{user}:{password}@{host}/{db_name}'
         self.__engine = create_engine(connection_url, pool_pre_ping=True)
+
+    def next_wash_id(self):
+        """Reserve the next wash ID in MySQL."""
+        with self.__engine.begin() as connection:
+            result = connection.execute(
+                text("INSERT INTO wash_id_sequence () VALUES ()")
+            )
+            return str(result.lastrowid)
 
     def all(self, cls=None):
         """Query all objects of a given class from the database.
@@ -90,13 +96,12 @@ class DBStorage:
         session_factory = sessionmaker(
             bind=self.__engine, expire_on_commit=False
         )
-        session = scoped_session(session_factory)
-        self.__session = session()
+        self.__session = scoped_session(session_factory)
 
     def close(self):
         """Close the current database session."""
         if self.__session is not None:
-            self.__session.close()
+            self.__session.remove()
 
     def get(self, cls, id):
         """Retrieve an object based on its class and ID.
