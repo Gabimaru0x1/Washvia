@@ -2,7 +2,7 @@
 """Define the User model for Washvia user accounts."""
 
 from models.base_model import BaseModel, Base
-from sqlalchemy import Column, String
+from sqlalchemy import Boolean, Column, String
 from sqlalchemy.orm import relationship
 from flask_login import UserMixin
 
@@ -24,6 +24,15 @@ class User(BaseModel, Base, UserMixin):
     last_name = Column(String(128), nullable=True)
     address = Column(String(256), nullable=True)
     phone_number = Column(String(20), nullable=True)
+    email_order_updates = Column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
+    sms_order_updates = Column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
+    whatsapp_order_updates = Column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
     orders = relationship("Order", back_populates="user")
     role = Column(String(20), nullable=False, server_default="customer")
 
