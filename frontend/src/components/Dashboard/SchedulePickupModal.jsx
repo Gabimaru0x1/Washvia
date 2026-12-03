@@ -1,6 +1,11 @@
-import { useEffect, useState } from "react";
-import { LuCalendarPlus } from "react-icons/lu";
-import { createOrder } from "../../services/orders";
+import { useEffect, useRef, useState } from "react";
+import {
+  LuCalendarDays,
+  LuCalendarPlus,
+  LuChevronLeft,
+  LuChevronRight,
+} from "react-icons/lu";
+import { createOrder, updateOrder } from "../../services/orders";
 
 const SERVICE_OPTIONS = [
   "Wash & Fold",
@@ -14,11 +19,38 @@ const SERVICE_OPTIONS = [
   "Bedsheet Wash",
 ];
 
-const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
-  const [services, setServices] = useState([]);
-  const [phoneNumber, setPhoneNumber] = useState(profile?.phone_number || "");
-  const [pickupAddress, setPickupAddress] = useState(profile?.address || "");
-  const [extraMessage, setExtraMessage] = useState("");
+const PICKUP_TITLES = {
+  edit: "Update your request",
+  new: "Request a pickup",
+};
+
+const SchedulePickupModal = ({
+  profile,
+  initialOrder,
+  mode = "new",
+  onClose,
+  onOrderCreated,
+  onOrderUpdated,
+}) => {
+  const isEditing = mode === "edit";
+  const [services, setServices] = useState(() => getOrderServices(initialOrder));
+  const [phoneNumber, setPhoneNumber] = useState(
+    initialOrder?.phone_number || profile?.phone_number || "",
+  );
+  const [pickupAddress, setPickupAddress] = useState(
+    initialOrder?.pickup_address || profile?.address || "",
+  );
+  const [requestedReadyOn, setRequestedReadyOn] = useState(
+    isEditing ? initialOrder?.requested_ready_on || "" : "",
+  );
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const calendarRef = useRef(null);
+  const [calendarMonth, setCalendarMonth] = useState(() =>
+    startOfMonth(parseLocalDate(requestedReadyOn) || new Date()),
+  );
+  const [extraMessage, setExtraMessage] = useState(
+    isEditing ? initialOrder?.extra_message || "" : "",
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [requestError, setRequestError] = useState("");
 
@@ -31,6 +63,20 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isCalendarOpen) return;
+
+    function handleOutsidePointerDown(event) {
+      if (!calendarRef.current?.contains(event.target)) {
+        setIsCalendarOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handleOutsidePointerDown);
+    return () =>
+      document.removeEventListener("pointerdown", handleOutsidePointerDown);
+  }, [isCalendarOpen]);
+
   function toggleService(service) {
     setServices((currentServices) =>
       currentServices.includes(service)
@@ -40,6 +86,28 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
     setRequestError("");
   }
 
+  const today = getTodayDate();
+  const calendarDays = getCalendarDays(calendarMonth);
+  const monthLabel = new Intl.DateTimeFormat(undefined, {
+    month: "long",
+    year: "numeric",
+  }).format(calendarMonth);
+  const selectedReadyDate = parseLocalDate(requestedReadyOn);
+  const previousMonthEnd = new Date(
+    calendarMonth.getFullYear(),
+    calendarMonth.getMonth(),
+    0,
+  );
+  const isPreviousMonthDisabled = formatLocalDate(previousMonthEnd) < today;
+
+  function selectReadyDate(date) {
+    setRequestedReadyOn(formatLocalDate(date));
+    setCalendarMonth(startOfMonth(date));
+    setIsCalendarOpen(false);
+  }
+
+  const pickupTitle = PICKUP_TITLES[isEditing ? "edit" : mode] || PICKUP_TITLES.new;
+
   async function handleSubmit(event) {
     event.preventDefault();
     if (isSubmitting) return;
@@ -48,19 +116,34 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
     setRequestError("");
 
     try {
-      const order = await createOrder({
+      const orderData = {
         services,
         phone_number: phoneNumber.trim(),
         pickup_address: pickupAddress.trim(),
         extra_message: extraMessage.trim(),
-      });
-      onOrderCreated(order);
+        requested_ready_on: requestedReadyOn || null,
+      };
+      const order = isEditing
+        ? await updateOrder(initialOrder.id, orderData)
+        : await createOrder(orderData);
+      if (isEditing) {
+        onOrderUpdated(order);
+      } else {
+        onOrderCreated(order);
+      }
     } catch (error) {
       console.error("Pickup request failed:", error);
       setRequestError(error.message);
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  let submitButtonText;
+  if (isSubmitting) {
+    submitButtonText = isEditing ? "Saving…" : "Requesting…";
+  } else {
+    submitButtonText = isEditing ? "Save changes" : "Request pickup";
   }
 
   return (
@@ -87,13 +170,13 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
         <div className="flex items-start justify-between gap-4 border-b border-ash pb-5">
           <div>
             <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/55">
-              Pickup request
+              {isEditing ? "Edit pickup request............." : "Request a pickup"}
             </p>
             <h2
               id="schedule-pickup-title"
               className="mt-1 font-display text-3xl leading-none sm:text-4xl"
             >
-              Schedule a pickup
+              {pickupTitle}
             </h2>
           </div>
           <button
@@ -181,6 +264,160 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
             </label>
           </div>
 
+          <div
+            ref={calendarRef}
+            className="relative block text-sm font-medium"
+          >
+            <p id="requested-ready-label">
+              Expected ready date{" "}
+              <span className="font-normal text-primary/50">(optional)</span>
+            </p>
+            <p
+              id="requested-ready-help"
+              className="mt-1 text-xs font-normal text-primary/55"
+            >
+              Tell us when you hope to have your laundry back. We’ll confirm
+              the estimated date.
+            </p>
+            <button
+              type="button"
+              aria-label={
+                selectedReadyDate
+                  ? `Expected ready date: ${new Intl.DateTimeFormat(undefined, {
+                      dateStyle: "long",
+                    }).format(selectedReadyDate)}`
+                  : "Choose an expected ready date"
+              }
+              aria-describedby="requested-ready-help"
+              aria-expanded={isCalendarOpen}
+              aria-controls="requested-ready-calendar"
+              onClick={() => setIsCalendarOpen((isOpen) => !isOpen)}
+              className="mt-2 flex h-11 w-full items-center justify-between gap-3 rounded-xl border border-ash bg-white px-3 text-left text-sm font-normal text-primary transition-colors hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/30"
+            >
+              <span className={selectedReadyDate ? "" : "text-primary/45"}>
+                {selectedReadyDate
+                  ? new Intl.DateTimeFormat(undefined, {
+                      dateStyle: "short",
+                    }).format(selectedReadyDate)
+                  : "Select a date"}
+              </span>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary">
+                <LuCalendarDays size={17} aria-hidden="true" />
+              </span>
+            </button>
+
+            {isCalendarOpen && (
+              <fieldset
+                id="requested-ready-calendar"
+                aria-label={`Choose a date in ${monthLabel}`}
+                className="absolute bottom-full left-0 z-20 mb-2 min-w-0 w-full max-w-xs rounded-2xl border border-ash bg-white p-3 shadow-xl shadow-primary/10 sm:p-4"
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <button
+                    type="button"
+                    aria-label="Previous month"
+                    disabled={isPreviousMonthDisabled}
+                    onClick={() =>
+                      setCalendarMonth(
+                        (month) =>
+                          new Date(
+                            month.getFullYear(),
+                            month.getMonth() - 1,
+                            1,
+                          ),
+                      )
+                    }
+                    className="flex size-9 items-center justify-center rounded-full border border-ash text-primary transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <LuChevronLeft size={17} aria-hidden="true" />
+                  </button>
+                  <p aria-live="polite" className="font-display text-lg">
+                    {monthLabel}
+                  </p>
+                  <button
+                    type="button"
+                    aria-label="Next month"
+                    onClick={() =>
+                      setCalendarMonth(
+                        (month) =>
+                          new Date(
+                            month.getFullYear(),
+                            month.getMonth() + 1,
+                            1,
+                          ),
+                      )
+                    }
+                    className="flex size-9 items-center justify-center rounded-full border border-ash text-primary transition-colors hover:bg-cream"
+                  >
+                    <LuChevronRight size={17} aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-7 gap-1 text-center">
+                  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(
+                    (weekday) => (
+                      <span
+                        key={weekday}
+                        aria-hidden="true"
+                        className="py-2 text-[10px] font-medium uppercase tracking-wide text-primary/45"
+                      >
+                        {weekday}
+                      </span>
+                    ),
+                  )}
+                  {calendarDays.map((date) => {
+                    const dateValue = formatLocalDate(date);
+                    const isCurrentMonth =
+                      date.getMonth() === calendarMonth.getMonth();
+                    const isDisabled = !isCurrentMonth || dateValue < today;
+                    const isSelected = dateValue === requestedReadyOn;
+                    const isToday = dateValue === today;
+                    let dateColorClass = "text-primary/20";
+                    if (isSelected) {
+                      dateColorClass = "bg-primary font-semibold text-cream";
+                    } else if (isCurrentMonth) {
+                      dateColorClass = "text-primary hover:bg-cream";
+                    }
+
+                    return (
+                      <button
+                        key={dateValue}
+                        type="button"
+                        disabled={isDisabled}
+                        aria-label={new Intl.DateTimeFormat(undefined, {
+                          dateStyle: "full",
+                        }).format(date)}
+                        aria-pressed={isSelected}
+                        onClick={() => selectReadyDate(date)}
+                        className={`relative mx-auto flex size-9 items-center justify-center rounded-full text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-default ${
+                          dateColorClass
+                        } ${isToday && !isSelected ? "font-semibold ring-1 ring-primary/30" : ""}`}
+                      >
+                        {date.getDate()}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-ash pt-3">
+                  <span className="text-xs text-primary/50">
+                    Pick a date from today onward
+                  </span>
+                  {requestedReadyOn && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRequestedReadyOn("");
+                        setIsCalendarOpen(false);
+                      }}
+                      className="text-xs font-medium text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary"
+                    >
+                      Clear date
+                    </button>
+                  )}
+                </div>
+              </fieldset>
+            )}
+          </div>
+
           <label className="block text-sm font-medium">
             Extra message{" "}
             <span className="font-normal text-primary/50">(optional)</span>
@@ -212,7 +449,7 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-pine disabled:cursor-not-allowed disabled:opacity-50"
             >
               <LuCalendarPlus size={16} />
-              {isSubmitting ? "Requesting…" : "Request pickup"}
+              {submitButtonText}
             </button>
           </div>
         </form>
@@ -222,3 +459,52 @@ const SchedulePickupModal = ({ profile, onClose, onOrderCreated }) => {
 };
 
 export default SchedulePickupModal;
+
+function getOrderServices(order) {
+  if (Array.isArray(order?.services)) return order.services;
+  return order?.service ? [order.service] : [];
+}
+
+function getTodayDate() {
+  const today = new Date();
+  const localDate = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60_000,
+  );
+  return localDate.toISOString().slice(0, 10);
+}
+
+function parseLocalDate(value) {
+  if (!value) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  return new Date(year, month - 1, day);
+}
+
+function formatLocalDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function startOfMonth(date) {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+function getCalendarDays(month) {
+  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
+  const gridStart = new Date(
+    firstDay.getFullYear(),
+    firstDay.getMonth(),
+    1 - firstDay.getDay(),
+  );
+  return Array.from(
+    { length: 42 },
+    (_, index) =>
+      new Date(
+        gridStart.getFullYear(),
+        gridStart.getMonth(),
+        gridStart.getDate() + index,
+      ),
+  );
+}
