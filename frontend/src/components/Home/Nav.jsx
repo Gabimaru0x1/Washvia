@@ -3,10 +3,11 @@ import { navLinks } from "./constants";
 import { useModal } from "../modalContext";
 import MobileNav from "./MobileNav";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import MenuButton from "../MenuButton";
 import { AnimatePresence } from "motion/react";
 
-const Nav = () => {
+const Nav = ({ authStatus }) => {
   const { openModal } = useModal();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -19,6 +20,11 @@ const Nav = () => {
   const handleLogin = () => {
     closeMenu();
     openModal("login");
+  };
+
+  const handleContact = () => {
+    closeMenu();
+    openModal("contact");
   };
 
   // const handleSignup = () => {
@@ -67,12 +73,22 @@ const Nav = () => {
             <ul className="flex h-9 items-center gap-7">
               {navLinks.map((item) => (
                 <li key={item.label} className="flex h-full items-center">
-                  <a
-                    href={item.href}
-                    className="inline-flex h-full items-center font-detail text-[10.5px] font-medium uppercase leading-none tracking-[0.14em] transition-colors hover:text-primary/60"
-                  >
-                    {item.label}
-                  </a>
+                  {item.label === "Contact" ? (
+                    <button
+                      type="button"
+                      onClick={handleContact}
+                      className="inline-flex h-full items-center font-detail text-[10.5px] font-medium uppercase leading-none tracking-[0.14em] transition-colors hover:text-primary/60"
+                    >
+                      {item.label}
+                    </button>
+                  ) : (
+                    <a
+                      href={item.href}
+                      className="inline-flex h-full items-center font-detail text-[10.5px] font-medium uppercase leading-none tracking-[0.14em] transition-colors hover:text-primary/60"
+                    >
+                      {item.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
@@ -84,14 +100,31 @@ const Nav = () => {
             >
               Log in
             </button> */}
-            <button
-              type="button"
-              onClick={handleLogin}
-              className="inline-flex h-9 font-medium items-center gap-2 rounded-full bg-primary px-4 font-detail text-[10.5px] uppercase leading-none tracking-[0.14em] text-cream transition-colors hover:bg-pine"
-            >
-              login
-              <LuArrowRight size={13} aria-hidden="true" />
-            </button>
+            {authStatus === "signed-in" ? (
+              <Link
+                to="/dashboard"
+                className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 font-detail text-[10.5px] font-medium uppercase leading-none tracking-[0.14em] text-cream transition-colors hover:bg-pine"
+              >
+                Go to dashboard
+                <LuArrowRight size={13} aria-hidden="true" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={handleLogin}
+                disabled={authStatus === "checking"}
+                className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 font-detail text-[10.5px] font-medium uppercase leading-none tracking-[0.14em] text-cream transition-colors hover:bg-pine disabled:cursor-wait disabled:opacity-70"
+              >
+                {authStatus === "checking" ? (
+                  "Checking…"
+                ) : (
+                  <>
+                    login
+                    <LuArrowRight size={13} aria-hidden="true" />
+                  </>
+                )}
+              </button>
+            )}
           </div>
 
           <div className="relative z-10 flex items-center gap-2 md:hidden">
@@ -102,14 +135,27 @@ const Nav = () => {
             >
               Log in
             </button> */}
-            <button
-              type="button"
-              onClick={handleLogin}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 font-detail text-[10.5px] uppercase leading-none tracking-[0.12em] text-cream transition-colors hover:bg-pine"
-            >
-              Login
-              <LuArrowRight size={13} aria-hidden="true" />
-            </button>
+            {authStatus === "signed-in" ? (
+              <Link
+                to="/dashboard"
+                className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 font-detail text-[10.5px] uppercase leading-none tracking-[0.12em] text-cream transition-colors hover:bg-pine"
+              >
+                Dashboard
+                <LuArrowRight size={13} aria-hidden="true" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={handleLogin}
+                disabled={authStatus === "checking"}
+                className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 font-detail text-[10.5px] uppercase leading-none tracking-[0.12em] text-cream transition-colors hover:bg-pine disabled:cursor-wait disabled:opacity-70"
+              >
+                {authStatus === "checking" ? "Checking…" : "Login"}
+                {authStatus !== "checking" && (
+                  <LuArrowRight size={13} aria-hidden="true" />
+                )}
+              </button>
+            )}
             <MenuButton
               active={menuOpen}
               onToggle={handleToggle}
@@ -120,7 +166,9 @@ const Nav = () => {
         </div>
       </nav>
       <AnimatePresence mode="wait">
-        {menuOpen && <MobileNav onClose={closeMenu} />}
+        {menuOpen && (
+          <MobileNav onClose={closeMenu} onOpenContact={handleContact} />
+        )}
       </AnimatePresence>
     </>
   );
