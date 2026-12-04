@@ -31,8 +31,8 @@ def update_current_user():
         return jsonify(error="Provide profile details to update."), 400
 
     updates, error = _validate_profile_updates(data, current_user.phone_number)
-    if error:
-        return jsonify(error=error), 400
+    if error or updates is None:
+        return jsonify(error=error or "Invalid profile details."), 400
 
     for field, value in updates.items():
         setattr(current_user, field, value)
