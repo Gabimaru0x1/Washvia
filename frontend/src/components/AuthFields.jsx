@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { FiMail } from "react-icons/fi";
 import InputField from "./InputField";
+import { EMAIL_PATTERN } from "../utils/validateForm";
 
 export default function AuthFields({
   email,
@@ -23,6 +24,7 @@ export default function AuthFields({
         htmlFor={`${id}-email`}
         name="email"
         type="email"
+        pattern={EMAIL_PATTERN}
         autoComplete="email"
         value={email}
         onChange={(event) => setEmail(event.target.value)}

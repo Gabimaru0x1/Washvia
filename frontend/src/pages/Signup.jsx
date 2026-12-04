@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { FiUser } from "react-icons/fi";
 import { signup } from "../services/auth";
 import AuthFields from "../components/AuthFields";
@@ -9,6 +10,7 @@ import { validateForm } from "../utils/validateForm";
 
 const MIN_PASSWORD_LENGTH = 6;
 export default function Signup({ onClose, onSwitchMode }) {
+  const navigate = useNavigate();
   const id = useId();
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -17,7 +19,6 @@ export default function Signup({ onClose, onSwitchMode }) {
   const [passwordsVisible, setPasswordsVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const errorTimeout = useRef(null);
 
@@ -57,7 +58,7 @@ export default function Signup({ onClose, onSwitchMode }) {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (isSubmitting || success) return;
+    if (isSubmitting) return;
 
     setError("");
     window.clearTimeout(errorTimeout.current);
@@ -84,9 +85,7 @@ export default function Signup({ onClose, onSwitchMode }) {
         password,
       });
 
-      setPassword("");
-      setConfirmPassword("");
-      setSuccess("Account created. You can now log in.");
+      void navigate("/dashboard", { replace: true });
     } catch (requestError) {
       showError(requestError.message);
     } finally {
@@ -129,74 +128,68 @@ export default function Signup({ onClose, onSwitchMode }) {
           />
         </div>
 
-        {success ? (
-          <output className="mt-5 block rounded-xl bg-[#dce4d8] px-4 py-3 text-sm text-primary">
-            {success}
-          </output>
-        ) : (
-          <form
-            noValidate
-            onSubmit={handleSubmit}
-            onChange={handleFormChange}
-            className="mt-3 space-y-3"
+        <form
+          noValidate
+          onSubmit={handleSubmit}
+          onChange={handleFormChange}
+          className="mt-3 space-y-3"
+        >
+          <div className="space-y-2">
+            <InputField
+              id={`${id}-first-name`}
+              htmlFor={`${id}-first-name`}
+              name="firstName"
+              type="text"
+              autoComplete="text"
+              value={firstName}
+              onChange={(event) => setFirstName(event.target.value)}
+              placeholder="First name"
+              error={fieldErrors.firstName || firstNameError}
+              icon={FiUser}
+              className="py-3!"
+              variant="editorial"
+              required
+            />
+
+            <AuthFields
+              email={email}
+              setEmail={setEmail}
+              password={password}
+              setPassword={setPassword}
+              emailError={fieldErrors.email}
+              passwordError={fieldErrors.password}
+              variant="editorial"
+              passwordVisible={passwordsVisible}
+              onTogglePassword={togglePasswords}
+              isSignup
+              inputClassName="py-3!"
+            />
+
+            <InputField
+              id={`${id}-confirm-password`}
+              htmlFor={`${id}-confirm-password`}
+              name="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              placeholder="Confirm password"
+              error={fieldErrors.confirmPassword}
+              passwordVisible={passwordsVisible}
+              showPasswordToggle={false}
+              className="py-3!"
+              variant="editorial"
+              required
+            />
+          </div>
+          <Button
+            type="submit"
+            disabled={isSubmitting || isFormIncomplete}
+            className="min-h-11  mt-2 w-full rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-pine disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <div className="space-y-2">
-              <InputField
-                id={`${id}-first-name`}
-                htmlFor={`${id}-first-name`}
-                name="firstName"
-                type="text"
-                autoComplete="text"
-                value={firstName}
-                onChange={(event) => setFirstName(event.target.value)}
-                placeholder="First name"
-                error={fieldErrors.firstName || firstNameError}
-                icon={FiUser}
-                className="py-3!"
-                variant="editorial"
-                required
-              />
-
-              <AuthFields
-                email={email}
-                setEmail={setEmail}
-                password={password}
-                setPassword={setPassword}
-                emailError={fieldErrors.email}
-                passwordError={fieldErrors.password}
-                variant="editorial"
-                passwordVisible={passwordsVisible}
-                onTogglePassword={togglePasswords}
-                isSignup
-                inputClassName="py-3!"
-              />
-
-              <InputField
-                id={`${id}-confirm-password`}
-                htmlFor={`${id}-confirm-password`}
-                name="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                placeholder="Confirm password"
-                error={fieldErrors.confirmPassword}
-                passwordVisible={passwordsVisible}
-                showPasswordToggle={false}
-                className="py-3!"
-                variant="editorial"
-                required
-              />
-            </div>
-            <Button
-              type="submit"
-              disabled={isSubmitting || isFormIncomplete}
-              className="min-h-11  mt-2 w-full rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-pine disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isSubmitting ? "Creating account…" : "Create account"}
-            </Button>
-          </form>
-        )}
+            {isSubmitting ? "Creating account…" : "Create account"}
+          </Button>
+        </form>
 
         <div className="mt-3 flex items-center justify-center gap-1 pt-2">
           <p className="text-sm text-primary/55">Already with Washvia?</p>

@@ -21,6 +21,7 @@ export async function signup(formData) {
 
   const response = await fetch(`${AUTH_URL}/signup/`, {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       "X-CSRFToken": csrfToken,

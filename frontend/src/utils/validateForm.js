@@ -1,3 +1,8 @@
+export const EMAIL_PATTERN =
+  String.raw`[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+`;
+
+const EMAIL_REGEX = new RegExp(`^(?:${EMAIL_PATTERN})$`);
+
 const requiredMessages = {
   email: "Enter your email address.",
   firstName: "Enter your first name.",
@@ -18,7 +23,10 @@ export function validateForm(form) {
     if (field.validity.valueMissing || isBlankFirstName) {
       errors[field.name] =
         requiredMessages[field.name] ?? "This field is required.";
-    } else if (field.validity.typeMismatch && field.type === "email") {
+    } else if (
+      field.validity.patternMismatch ||
+      (field.type === "email" && !EMAIL_REGEX.test(field.value))
+    ) {
       errors[field.name] = "Enter a valid email address.";
     }
   }

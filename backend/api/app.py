@@ -19,7 +19,8 @@ app.config.update(
     SECRET_KEY=os.environ["WASHVIA_SECRET_KEY"],
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_SECURE=os.getenv("WASHVIA_ENV", "development").lower()
+    != "development",
 )
 
 CSRFProtect(app)

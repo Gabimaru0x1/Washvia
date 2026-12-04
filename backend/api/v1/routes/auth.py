@@ -7,6 +7,7 @@ from . import auth_bp
 from models.user import User
 from models import storage
 from api.v1.services.security import hash_password, check_password
+from api.v1.services.validation import is_valid_email
 
 
 @auth_bp.route('/csrf/', methods=['GET'], strict_slashes=False)
@@ -31,6 +32,11 @@ def signup():
     email = data.get('email')
     password = data.get('password')
     first_name = data.get('first_name')
+    if isinstance(first_name, str):
+        first_name = first_name.strip()
+        if first_name:
+            first_name = first_name[0].upper() + first_name[1:]
+        data['first_name'] = first_name
     last_name = data.get('last_name')
     address = data.get('address')
     phone_number = data.get('phone_number')
@@ -38,6 +44,8 @@ def signup():
 
     if not email or not password:
         return jsonify({'error': 'Missing required fields'}), 400
+    if not is_valid_email(email):
+        return jsonify({'error': 'Enter a valid email address.'}), 400
 
     existing_user = storage.get_by_email(User, email)
     if existing_user:
@@ -55,6 +63,9 @@ def signup():
         role=role
     )
     user.save()
+
+    session.clear()
+    login_user(user)
 
     del data["password"]
 
