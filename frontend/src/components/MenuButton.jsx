@@ -3,6 +3,7 @@ import { motion, MotionConfig } from "motion/react";
 
 const MenuButton = ({ active, onToggle, className = "" }) => {
   const [isDisabled, setIsDisabled] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   useEffect(() => {
     if (!isDisabled) return;
@@ -15,11 +16,17 @@ const MenuButton = ({ active, onToggle, className = "" }) => {
     if (isDisabled) return;
 
     setIsDisabled(true);
+    setHasInteracted(true);
     onToggle();
   };
 
   return (
-    <MotionConfig transition={{ duration: 0.5, ease: "easeInOut" }}>
+    <MotionConfig
+      transition={{
+        duration: hasInteracted ? 0.5 : 0,
+        ease: "easeInOut",
+      }}
+    >
       <motion.button
         initial={false}
         onClick={handleToggle}
