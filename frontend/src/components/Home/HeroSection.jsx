@@ -6,10 +6,10 @@ import {
   LuShirt,
   LuWashingMachine,
 } from "react-icons/lu";
-import { useOpenSignup } from "./useOpenSignup";
+import { useHomeAction } from "./useOpenSignup";
 
-const HeroSection = () => {
-  const openSignup = useOpenSignup();
+const HeroSection = ({ authStatus }) => {
+  const schedulePickup = useHomeAction(authStatus, "pickup");
 
   return (
     <div className="px-3 pb-5 pt-24 sm:px-6 sm:pb-7 sm:pt-28">
@@ -76,10 +76,11 @@ const HeroSection = () => {
         <div className="w-full px-3 pb-0 sm:px-6">
           <button
             type="button"
-            onClick={openSignup}
-            className="absolute bottom-24 left-5 z-10 inline-flex items-center gap-2 rounded-full bg-[#b8c5ac] px-4 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-cream sm:bottom-32 sm:left-8 sm:px-5 sm:py-3 sm:text-sm"
+            onClick={schedulePickup}
+            disabled={authStatus === "checking"}
+            className="absolute bottom-24 left-5 z-10 inline-flex items-center gap-2 rounded-full bg-[#b8c5ac] px-4 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-cream disabled:cursor-wait disabled:opacity-70 sm:bottom-32 sm:left-8 sm:px-5 sm:py-3 sm:text-sm"
           >
-            Schedule a pickup
+            {authStatus === "checking" ? "Checking…" : "Schedule a pickup"}
             <LuArrowRight size={15} />
           </button>
           <h1 className="pointer-events-none select-none whitespace-nowrap font-subtitle text-[clamp(6.5rem,21vw,18rem)] font-medium leading-[0.72] tracking-[-0.09em] text-cream">
