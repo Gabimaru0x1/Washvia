@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { login } from "../services/auth";
 import AuthFields from "../components/AuthFields";
 import Button from "../components/Button";
+import ModalCloseButton from "../components/ModalCloseButton";
 import { validateForm } from "../utils/validateForm";
 
  const Login = ({ onClose, onSwitchMode }) => {
@@ -98,14 +99,10 @@ import { validateForm } from "../utils/validateForm";
               Sign in to arrange a pickup and follow your wash.
             </p>
           </div>
-          <Button
-            type="button"
+          <ModalCloseButton
             onClick={onClose}
             autoFocus
-            className="relative z-40 shrink-0 rounded-full px-3 py-1.5 text-xs text-primary transition-colors border border-ash hover:bg-primary hover:text-cream"
-          >
-            Close
-          </Button>
+          />
         </div>
 
         <form
