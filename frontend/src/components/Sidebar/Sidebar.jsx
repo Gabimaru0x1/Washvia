@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import AccountToggle from "./AccountToggle";
 import RouteSelect from "./RouteSelect";
-import SideBarFooter from "./SideBarFooter";
 
 const Sidebar = ({ text, userName, ...buttonProps }) => {
   return (
@@ -20,11 +19,10 @@ const Sidebar = ({ text, userName, ...buttonProps }) => {
         </span>
       </Link>
 
-      <div className="text-cream">
+      <div className="flex flex-1 flex-col text-cream">
         <AccountToggle userName={userName} />
-        <RouteSelect />
+        <RouteSelect text={text} {...buttonProps} />
       </div>
-      <SideBarFooter text={text} {...buttonProps} />
     </aside>
   );
 };
