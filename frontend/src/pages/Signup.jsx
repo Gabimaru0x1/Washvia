@@ -4,6 +4,7 @@ import { signup } from "../services/auth";
 import AuthFields from "../components/AuthFields";
 import InputField from "../components/InputField";
 import Button from "../components/Button";
+import ModalCloseButton from "../components/ModalCloseButton";
 import { validateForm } from "../utils/validateForm";
 
 const MIN_PASSWORD_LENGTH = 6;
@@ -122,14 +123,10 @@ export default function Signup({ onClose, onSwitchMode }) {
               A few details to get your clothing care started.
             </p>
           </div>
-          <Button
-            type="button"
+          <ModalCloseButton
             onClick={onClose}
             autoFocus
-            className="relative z-40 shrink-0 rounded-full border border-ash px-3 py-1.5 text-xs text-primary transition-colors hover:bg-primary hover:text-cream"
-          >
-            Close
-          </Button>
+          />
         </div>
 
         {success ? (
