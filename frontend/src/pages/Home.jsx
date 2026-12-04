@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import Nav from "../components/Home/Nav";
 import { ModalProvider } from "../components/Modal";
@@ -10,9 +10,13 @@ import AboutSection from "../components/Home/AboutSection";
 import ProcessSection from "../components/Home/ProcessSection";
 import ServiceSection from "../components/Home/ServiceSection";
 import StartSection from "../components/Home/StartSection";
-import FooterSection from "../components/Home/FooterSection";
+import FooterSection, {
+  ContactModal,
+} from "../components/Home/FooterSection";
 
 const Home = () => {
+  const [authStatus, setAuthStatus] = useState("checking");
+
   useEffect(() => {
     document.documentElement.classList.add("home-scrollbar");
 
@@ -21,22 +25,58 @@ const Home = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function checkAuthentication() {
+      try {
+        const response = await fetch("/api/v1/users/me", {
+          credentials: "include",
+          signal: controller.signal,
+        });
+
+        if (response.status === 401) {
+          setAuthStatus("signed-out");
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            `Could not check authentication (HTTP ${response.status})`,
+          );
+        }
+
+        setAuthStatus("signed-in");
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Authentication check failed:", error);
+          setAuthStatus("unknown");
+        }
+      }
+    }
+
+    void checkAuthentication();
+
+    return () => controller.abort();
+  }, []);
+
   return (
     <ModalProvider
       modals={{
         login: renderLoginModal,
         signup: renderSignupModal,
+        contact: renderContactModal,
       }}
     >
       <div className="min-h-screen bg-cream text-primary">
         <main className="overflow-hidden">
-          <Nav />
-          <HeroSection />
-          <WhySection />
+          <Nav authStatus={authStatus} />
+          <HeroSection authStatus={authStatus} />
+          <WhySection authStatus={authStatus} />
           <AboutSection />
           <ProcessSection />
           <ServiceSection />
-          <StartSection />
+          <StartSection authStatus={authStatus} />
           <FooterSection />
         </main>
       </div>
@@ -62,6 +102,10 @@ const renderLoginModal = (closeModal, openModal) => (
 
 const renderSignupModal = (closeModal, openModal) => (
   <SignupModal closeModal={closeModal} openModal={openModal} />
+);
+
+const renderContactModal = (closeModal) => (
+  <ContactModal onClose={closeModal} />
 );
 
 export default Home;
