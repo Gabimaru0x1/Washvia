@@ -8,6 +8,7 @@ import {
   LuWashingMachine,
 } from "react-icons/lu";
 import { cancelOrder } from "../../services/orders";
+import ModalCloseButton from "../ModalCloseButton";
 
 const RecentOrders = ({
   orders = [],
@@ -214,15 +215,18 @@ function OrderDetails({
   const canEditOrCancel = status === "awaiting pickup";
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState("");
+  const [isCancelConfirmationOpen, setIsCancelConfirmationOpen] =
+    useState(false);
 
-  async function handleCancel() {
-    if (isCancelling || !window.confirm(`Cancel wash ${washId}?`)) return;
+  async function confirmCancel() {
+    if (isCancelling) return;
 
     setIsCancelling(true);
     setCancelError("");
     try {
       const updatedOrder = await cancelOrder(order.id);
       onOrderUpdated(updatedOrder);
+      setIsCancelConfirmationOpen(false);
       onShowSuccessMessage("Pickup request cancelled.");
     } catch (error) {
       console.error("Pickup cancellation failed:", error);
@@ -265,14 +269,10 @@ function OrderDetails({
             </h2>
             <p className="mt-2 font-detail text-xs text-primary/60">{washId}</p>
           </div>
-          <button
-            type="button"
+          <ModalCloseButton
             onClick={onClose}
             autoFocus
-            className="rounded-full border border-ash px-3 py-1.5 text-xs text-primary transition-colors hover:bg-primary hover:text-cream"
-          >
-            Close
-          </button>
+          />
         </div>
 
         <OrderTimeline order={order} />
@@ -294,11 +294,11 @@ function OrderDetails({
                   </button>
                   <button
                     type="button"
-                    onClick={handleCancel}
+                    onClick={() => setIsCancelConfirmationOpen(true)}
                     disabled={isCancelling}
                     className="rounded-full border border-red-300 px-4 py-2 text-xs font-medium text-red-800 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {isCancelling ? "Cancelling…" : "Cancel request"}
+                    Cancel request
                   </button>
                 </div>
               </>
@@ -354,6 +354,62 @@ function OrderDetails({
           )}
         </dl>
       </section>
+      {isCancelConfirmationOpen && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-primary/55 p-4">
+          <button
+            type="button"
+            aria-label="Keep request"
+            className="absolute inset-0 h-full w-full cursor-default"
+            onClick={() => setIsCancelConfirmationOpen(false)}
+            disabled={isCancelling}
+          />
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="cancel-confirmation-title"
+            aria-describedby="cancel-confirmation-description"
+            className="relative z-10 w-full max-w-sm rounded-2xl bg-cream p-6 text-primary shadow-2xl"
+          >
+            <h2
+              id="cancel-confirmation-title"
+              className="font-display text-2xl leading-tight"
+            >
+              Cancel this request?
+            </h2>
+            <p
+              id="cancel-confirmation-description"
+              className="mt-2 text-sm leading-6 text-primary/65"
+            >
+              Are you sure you want to cancel wash {washId}? This cannot be
+              undone.
+            </p>
+            {cancelError && (
+              <p role="alert" className="mt-3 text-sm text-red-800">
+                {cancelError}
+              </p>
+            )}
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setIsCancelConfirmationOpen(false)}
+                disabled={isCancelling}
+                autoFocus
+                className="rounded-full border border-ash px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Keep request
+              </button>
+              <button
+                type="button"
+                onClick={confirmCancel}
+                disabled={isCancelling}
+                className="rounded-full bg-red-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isCancelling ? "Cancelling…" : "Yes, cancel"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </dialog>
   );
 }
