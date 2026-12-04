@@ -6,6 +6,7 @@ import {
   LuChevronRight,
 } from "react-icons/lu";
 import { createOrder, updateOrder } from "../../services/orders";
+import ModalCloseButton from "../ModalCloseButton";
 
 const SERVICE_OPTIONS = [
   "Wash & Fold",
@@ -55,11 +56,14 @@ const SchedulePickupModal = ({
   const [requestError, setRequestError] = useState("");
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousDocumentOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousDocumentOverflow;
     };
   }, []);
 
@@ -179,14 +183,10 @@ const SchedulePickupModal = ({
               {pickupTitle}
             </h2>
           </div>
-          <button
-            type="button"
+          <ModalCloseButton
             onClick={onClose}
             autoFocus
-            className="rounded-full border border-ash px-3 py-1.5 text-xs text-primary transition-colors hover:bg-primary hover:text-cream"
-          >
-            Close
-          </button>
+          />
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-5">
