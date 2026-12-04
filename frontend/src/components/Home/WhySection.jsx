@@ -1,10 +1,10 @@
 import { LuArrowRight } from "react-icons/lu";
 import FoldingImg from "../../assets/folded-laundry-pexels.jpg";
 import { FeatureLine, SectionLabel } from "./SectionParts";
-import { useOpenSignup } from "./useOpenSignup";
+import { useHomeAction } from "./useOpenSignup";
 
-const WhySection = () => {
-  const openSignup = useOpenSignup();
+const WhySection = ({ authStatus }) => {
+  const goToDashboard = useHomeAction(authStatus, "dashboard");
 
   return (
     <section
@@ -40,10 +40,11 @@ const WhySection = () => {
               </h3>
               <button
                 type="button"
-                onClick={openSignup}
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#b8c5ac] px-4 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-cream"
+                onClick={goToDashboard}
+                disabled={authStatus === "checking"}
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#b8c5ac] px-4 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-cream disabled:cursor-wait disabled:opacity-70"
               >
-                Get started
+                {authStatus === "checking" ? "Checking…" : "Get started"}
                 <LuArrowRight size={14} />
               </button>
             </div>
