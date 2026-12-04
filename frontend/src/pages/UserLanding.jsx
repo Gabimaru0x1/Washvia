@@ -80,7 +80,7 @@ export default function UserLanding() {
 
     pickupModalRequestHandled.current = true;
     openPickupModal();
-    navigate(location.pathname, { replace: true, state: null });
+    void navigate(location.pathname, { replace: true, state: null });
   }, [location.pathname, location.state, navigate, status]);
 
   useEffect(() => {
@@ -223,7 +223,7 @@ export default function UserLanding() {
   const firstName = profile?.first_name?.trim();
 
   return (
-    <main className="min-h-screen bg-cream p-3 text-primary sm:p-5 lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-5">
+    <main className="min-h-screen bg-cream p-3 pb-24 text-primary sm:p-5 sm:pb-24 lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-5 lg:pb-5">
       {logoutError && (
         <p
           className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 lg:col-span-2"
@@ -245,7 +245,7 @@ export default function UserLanding() {
           <p
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 right-5 z-40 rounded-xl bg-primary px-5 py-3 text-sm text-cream shadow-xl"
+            className="fixed bottom-24 right-5 z-40 rounded-xl bg-primary px-5 py-3 text-sm text-cream shadow-xl lg:bottom-5"
           >
             {successMessage}
           </p>
