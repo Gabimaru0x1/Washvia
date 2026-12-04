@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { logout } from "../services/auth.js";
 import Sidebar from "../components/Sidebar/Sidebar.jsx";
 import SchedulePickupModal from "../components/Dashboard/SchedulePickupModal.jsx";
 
 export default function UserLanding() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [status, setStatus] = useState("loading");
   const [orders, setOrders] = useState([]);
@@ -17,6 +19,7 @@ export default function UserLanding() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const successMessageTimeout = useRef(null);
+  const pickupModalRequestHandled = useRef(false);
 
   useEffect(() => {
     document.documentElement.classList.add("dashboard-scrollbar");
@@ -65,6 +68,20 @@ export default function UserLanding() {
 
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (
+      status !== "ready" ||
+      location.state?.openPickupModal !== true ||
+      pickupModalRequestHandled.current
+    ) {
+      return;
+    }
+
+    pickupModalRequestHandled.current = true;
+    openPickupModal();
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate, status]);
 
   useEffect(() => {
     if (status !== "ready") return undefined;
