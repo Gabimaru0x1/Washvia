@@ -1,6 +1,12 @@
-import { getCsrfToken } from "./auth";
+import { getCsrfToken } from "./auth.js";
 
-export async function updateCurrentUserProfile({ phone_number, address }) {
+export async function updateCurrentUserProfile({
+  phone_number,
+  address,
+  email_order_updates,
+  sms_order_updates,
+  whatsapp_order_updates,
+}) {
   const csrfToken = await getCsrfToken();
   const response = await fetch("/api/v1/users/me", {
     method: "PATCH",
@@ -9,7 +15,13 @@ export async function updateCurrentUserProfile({ phone_number, address }) {
       "Content-Type": "application/json",
       "X-CSRFToken": csrfToken,
     },
-    body: JSON.stringify({ phone_number, address }),
+    body: JSON.stringify({
+      phone_number,
+      address,
+      email_order_updates,
+      sms_order_updates,
+      whatsapp_order_updates,
+    }),
   });
 
   if (!response.ok) {
