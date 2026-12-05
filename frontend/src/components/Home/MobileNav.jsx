@@ -46,7 +46,7 @@ const MobileNav = ({ onClose, onOpenContact }) => {
       initial="hidden"
       animate="show"
       exit="exit"
-      className="fixed inset-x-0 bottom-0 top-[72px] z-20 overflow-y-auto bg-cream text-primary md:hidden"
+      className="fixed inset-x-0 bottom-0 top-18 z-20 overflow-y-auto bg-cream text-primary md:hidden"
     >
       <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-8">
         <nav aria-label="Mobile navigation">
