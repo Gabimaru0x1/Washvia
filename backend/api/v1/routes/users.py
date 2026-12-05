@@ -1,12 +1,13 @@
 from flask import jsonify, request
 from flask_login import current_user, login_required
 from . import dashboard_bp
+from api.v1.services.validation import capitalize_name
 
 
 def profile_response(user):
     return {
-        "first_name": user.first_name,
-        "last_name": user.last_name,
+        "first_name": capitalize_name(user.first_name),
+        "last_name": capitalize_name(user.last_name),
         "email": user.email,
         "phone_number": user.phone_number,
         "address": user.address,
