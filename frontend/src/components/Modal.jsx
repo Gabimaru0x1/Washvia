@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ModalContext } from "./modalContext";
+import {
+  lockModalScroll,
+  unlockModalScroll,
+} from "../utils/modalScrollLock";
 
 export function ModalProvider({ children, modals }) {
   const [activeModal, setActiveModal] = useState(null);
@@ -30,26 +34,8 @@ export function ModalProvider({ children, modals }) {
 
 const Modal = ({ onClose, labelledBy, children }) => {
   useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    const originalPaddingRight = document.body.style.paddingRight;
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-    const bodyPaddingRight =
-      Number.parseFloat(window.getComputedStyle(document.body).paddingRight) ||
-      0;
-
-    document.body.style.overflow = "hidden";
-
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${
-        bodyPaddingRight + scrollbarWidth
-      }px`;
-    }
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      document.body.style.paddingRight = originalPaddingRight;
-    };
+    lockModalScroll();
+    return unlockModalScroll;
   }, []);
 
   return (
