@@ -30,7 +30,7 @@ const WashesPage = () => {
     <div className="min-w-0 py-2 lg:py-1">
       <TopBar
         title="Your washes"
-        eyebrow="WASH HISTORY"
+        // eyebrow="WASH HISTORY"
         description="Request a pickup and follow each wash as it moves through care."
         onSchedulePickup={onOpenPickupModal}
       />
@@ -45,9 +45,9 @@ const WashesPage = () => {
               Every wash, in view
             </h2>
           </div>
-          <span className="text-sm text-primary/55">
+          {/* <span className="text-sm text-primary/55">
             {orders.length} {orders.length === 1 ? "wash" : "washes"}
-          </span>
+          </span> */}
         </div>
 
         <div className="mb-3 flex flex-wrap gap-2">
@@ -73,7 +73,7 @@ const WashesPage = () => {
           ordersStatus={ordersStatus}
           ordersError={ordersError}
           title="Wash history"
-          eyebrow={`${filteredOrders.length} shown`}
+          eyebrow={`${filteredOrders.length} washes`}
           showViewAll={false}
           limit={null}
         />
