@@ -1,9 +1,13 @@
 import unittest
 
-from api.v1.services.validation import is_valid_email
+from api.v1.services.validation import is_valid_email, capitalize_name
 
 
 class SignupEmailValidationTests(unittest.TestCase):
+    def test_capitalizes_name_parts(self):
+        self.assertEqual(capitalize_name("  jane doe  "), "Jane Doe")
+        self.assertEqual(capitalize_name("mary-jane o'neil"), "Mary-Jane O'Neil")
+
     def test_rejects_email_with_undotted_domain(self):
         self.assertFalse(is_valid_email("textuser@g"))
 
