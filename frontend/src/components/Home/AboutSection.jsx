@@ -24,20 +24,20 @@ const AboutSection = () => {
               life. Schedule a pickup, choose from our available services, and
               check your order as it moves through care.
             </p>
-            <button
+            {/* <button
               type="button"
               onClick={openSignup}
               className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-xs font-medium text-cream transition-colors hover:bg-pine"
             >
               About our care
               <LuArrowRight size={14} />
-            </button>
+            </button> */}
           </div>
         </div>
         <div className="mt-9 grid gap-5 border-t border-ash pt-5 sm:grid-cols-2">
           <DetailBlock
-            title="Four services"
-            description="Wash & Fold, Dry Cleaning, Ironing, and Stain Removal."
+            title="Care that grows"
+            description="A range of garment care options, with more to come."
           />
           <DetailBlock
             title="One clear view"

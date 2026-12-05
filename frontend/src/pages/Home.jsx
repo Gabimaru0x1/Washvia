@@ -7,7 +7,6 @@ import Signup from "./Signup";
 import HeroSection from "../components/Home/HeroSection";
 import WhySection from "../components/Home/WhySection";
 import AboutSection from "../components/Home/AboutSection";
-import ProcessSection from "../components/Home/ProcessSection";
 import ServiceSection from "../components/Home/ServiceSection";
 import StartSection from "../components/Home/StartSection";
 import FooterSection, {
@@ -74,7 +73,6 @@ const Home = () => {
           <HeroSection authStatus={authStatus} />
           <WhySection authStatus={authStatus} />
           <AboutSection />
-          <ProcessSection />
           <ServiceSection />
           <StartSection authStatus={authStatus} />
           <FooterSection />

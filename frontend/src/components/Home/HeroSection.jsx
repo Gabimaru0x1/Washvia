@@ -28,7 +28,7 @@ const HeroSection = ({ authStatus }) => {
             washvia
           </span> */}
           <span className="flex flex-col items-end pt-1 text-right">
-            <span>Pickup · care · delivery</span>
+            <span>Free pickup · delivery</span>
             <span className="text-cream/85">Clothing care, made simple</span>
           </span>
         </div>

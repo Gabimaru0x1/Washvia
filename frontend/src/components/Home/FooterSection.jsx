@@ -41,8 +41,11 @@ const FooterSection = () => {
             <a href="#services" className="transition-colors hover:text-cream">
               Services
             </a>
-            <a href="#process" className="transition-colors hover:text-cream">
-              How it works
+            <a
+              href="#why-washvia"
+              className="transition-colors hover:text-cream"
+            >
+              Why Washvia
             </a>
           </div>
           <a href="#home" className="transition-colors hover:text-cream">
@@ -64,70 +67,83 @@ export function ContactModal({ onClose }) {
   return (
     <section
       aria-labelledby="contact-modal-title"
-      className="relative z-10 w-full max-w-lg rounded-2xl bg-cream p-6 text-primary shadow-2xl sm:p-8"
+      className="relative z-10 grid max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-cream text-primary shadow-2xl sm:grid-cols-[0.8fr_1.2fr]"
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex min-h-64 flex-col justify-between gap-8 bg-primary p-5 text-cream sm:min-h-[420px] sm:p-8">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-full border border-cream/35 font-display text-2xl">
+            W
+          </span>
+          <span className="font-subtitle text-lg font-medium tracking-tight">
+            washvia
+          </span>
+        </div>
         <div>
-          <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/55">
-            We’re here to help
+          <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-cream/65">
+            Support
           </p>
           <h2
             id="contact-modal-title"
-            className="mt-1 font-display text-3xl leading-tight"
+            className="mt-2 font-display text-3xl leading-tight sm:text-4xl"
           >
-            Get in touch
+            We’re here to help.
           </h2>
         </div>
-        <ModalCloseButton
-          onClick={onClose}
-          autoFocus
-        />
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <ContactOption
-          Icon={LuPhone}
-          label="Call us"
-          value={CONTACT_DETAILS.phone || "Add call number"}
-          href={phoneHref}
-          placeholder="Use an international number with country code."
-        />
-        <ContactOption
-          Icon={LuMessageCircle}
-          label="WhatsApp"
-          value={CONTACT_DETAILS.whatsapp || "Add WhatsApp number"}
-          href={whatsappHref}
-          placeholder="Use an international number with country code."
-        />
-      </div>
+      <div className="p-5 sm:p-8">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h3 className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
+            Contact options
+          </h3>
+          <ModalCloseButton onClick={onClose} autoFocus />
+        </div>
 
-      <div className="mt-6 border-t border-ash pt-5">
-        <h3 className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
-          Follow us
-        </h3>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {CONTACT_DETAILS.socials.map(({ label, href, Icon }) =>
-            href ? (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-ash px-4 py-2 text-sm text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-              >
-                <Icon size={16} aria-hidden="true" />
-                {label}
-                <LuExternalLink size={14} aria-hidden="true" />
-              </a>
-            ) : (
-              <span
-                key={label}
-                className="max-w-full break-all rounded-full border border-ash/70 px-4 py-2 text-sm text-primary/45"
-              >
-                {label}: {href || "Add profile link"}
-              </span>
-            ),
-          )}
+        <div className="grid gap-3">
+          <ContactOption
+            Icon={LuPhone}
+            label="Call us"
+            value={CONTACT_DETAILS.phone || "Add call number"}
+            href={phoneHref}
+            placeholder="Use an international number with country code."
+          />
+          <ContactOption
+            Icon={LuMessageCircle}
+            label="WhatsApp"
+            value={CONTACT_DETAILS.whatsapp || "Add WhatsApp number"}
+            href={whatsappHref}
+            placeholder="Use an international number with country code."
+          />
+        </div>
+
+        <div className="mt-6 border-t border-ash pt-5">
+          <h3 className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
+            Follow us
+          </h3>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {CONTACT_DETAILS.socials.map(({ label, href, Icon }) =>
+              href ? (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-ash px-4 py-2 text-sm text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  {label}
+                  <LuExternalLink size={14} aria-hidden="true" />
+                </a>
+              ) : (
+                <span
+                  key={label}
+                  className="max-w-full break-all rounded-full border border-ash/70 px-4 py-2 text-sm text-primary/45"
+                >
+                  {label}: {href || "Add profile link"}
+                </span>
+              ),
+            )}
+          </div>
         </div>
       </div>
     </section>
@@ -136,14 +152,16 @@ export function ContactModal({ onClose }) {
 
 function ContactOption({ Icon, label, value, href, placeholder }) {
   const className =
-    "flex min-h-20 items-start gap-2.5 rounded-xl border border-ash p-3 transition-colors";
+    "flex min-h-20 items-center gap-3 rounded-2xl border border-ash bg-white/70 p-4 transition-colors";
 
   const content = (
     <>
-      <Icon className="mt-0.5 shrink-0" size={16} aria-hidden="true" />
-      <span className="min-w-0">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/5 text-primary">
+        <Icon size={18} aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
         <span className="block text-xs text-primary/55">{label}</span>
-        <span className="mt-1 block wrap-break-word text-sm font-medium">
+        <span className="mt-1 block break-all text-sm font-medium">
           {value}
         </span>
         {!href && (
@@ -152,13 +170,14 @@ function ContactOption({ Icon, label, value, href, placeholder }) {
           </span>
         )}
       </span>
+      {href && <LuArrowRight className="shrink-0" size={17} aria-hidden="true" />}
     </>
   );
 
   return href ? (
     <a
       href={href}
-      className={`${className} hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40`}
+      className={`${className} hover:border-primary/30 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40`}
     >
       {content}
     </a>
