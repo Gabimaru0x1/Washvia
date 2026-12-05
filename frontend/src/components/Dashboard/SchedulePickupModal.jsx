@@ -4,6 +4,8 @@ import {
   LuCalendarPlus,
   LuChevronLeft,
   LuChevronRight,
+  LuCheck,
+  LuMapPin,
 } from "react-icons/lu";
 import { createOrder, updateOrder } from "../../services/orders";
 import ModalCloseButton from "../ModalCloseButton";
@@ -225,7 +227,7 @@ const SchedulePickupModal = ({
               <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#dce4d8] px-3 py-1 text-[10px] font-medium text-primary">
                 <span
                   aria-hidden="true"
-                  className="size-1.5 rounded-full bg-primary"
+                  className="size-1.5 rounded-lg bg-primary"
                 />
                 Free pickup &amp; delivery
               </span>
@@ -239,13 +241,13 @@ const SchedulePickupModal = ({
 
         <form onSubmit={handleSubmit}>
           <div className="space-y-5 px-5 py-5 sm:px-7 sm:py-6">
-            <fieldset className="rounded-2xl border border-ash bg-white/60 p-4 sm:p-5">
+            <fieldset className="rounded-2xl border border-primary/15 bg-white p-4 shadow-sm sm:p-5">
               <legend className="w-full">
                 <span className="flex items-center justify-between gap-3">
                   <span className="text-sm font-semibold text-primary">
                     What needs care? <span className="text-red-700">*</span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-primary/5 px-2.5 py-1 text-[10px] font-medium text-primary/65">
+                  <span className="shrink-0 rounded-full bg-[#e6ece4] px-2.5 py-1 text-[10px] font-semibold text-primary">
                     {services.length} selected
                   </span>
                 </span>
@@ -260,33 +262,50 @@ const SchedulePickupModal = ({
                   return (
                     <label
                       key={service}
-                      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 text-sm transition-colors focus-within:ring-2 focus-within:ring-primary/15 ${
+                      className={`flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border px-3 py-3 text-sm transition-all ${
                         checked
-                          ? "border-primary/35 bg-primary/5 text-primary"
-                          : "border-ash bg-white/70 text-primary/75 hover:border-primary/35 hover:bg-white"
+                          ? "border-primary/35 bg-[#edf2eb] text-primary shadow-sm"
+                          : "border-ash bg-white text-primary/75 hover:border-primary/35 hover:bg-cream/50"
                       }`}
                     >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleService(service)}
-                        className="size-4 accent-primary"
-                      />
-                      {service}
+                      <span className="flex min-w-0 items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleService(service)}
+                          className="peer sr-only"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                            checked
+                              ? "border-primary bg-primary text-cream"
+                              : "border-ash bg-white text-transparent"
+                          }`}
+                        >
+                          <LuCheck size={13} strokeWidth={2.5} />
+                        </span>
+                        <span className="truncate font-medium">{service}</span>
+                      </span>
                     </label>
                   );
                 })}
               </div>
             </fieldset>
 
-            <section className="rounded-2xl border border-ash bg-white/60 p-4 sm:p-5">
-              <div className="mb-4">
-                <h3 className="font-display text-xl leading-none text-primary">
-                  Pickup details
-                </h3>
-                <p className="mt-1.5 text-xs leading-5 text-primary/55">
-                  We’ll use these details to arrange your collection.
-                </p>
+            <section className="rounded-2xl border border-ash bg-white/70 p-4 sm:p-5">
+              <div className="mb-4 flex items-start gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#e6ece4] text-primary">
+                  <LuMapPin size={17} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="font-display text-xl leading-none text-primary">
+                    Pickup details
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-5 text-primary/55">
+                    We’ll use these details to arrange your collection.
+                  </p>
+                </div>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium">
@@ -305,7 +324,7 @@ const SchedulePickupModal = ({
                     maxLength={20}
                     autoComplete="tel"
                     placeholder="Your contact number"
-                    className="mt-2 block h-11 w-full rounded-xl border border-ash bg-white px-3 text-sm font-normal text-primary placeholder:text-primary/45 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="mt-2 block h-10 w-full rounded-xl border border-ash bg-white px-3 text-sm font-normal text-primary placeholder:text-primary/45"
                   />
                 </label>
                 <label className="block text-sm font-medium">
@@ -324,24 +343,28 @@ const SchedulePickupModal = ({
                     maxLength={128}
                     autoComplete="street-address"
                     placeholder="Where should we collect your laundry?"
-                    className="mt-2 block h-11 w-full rounded-xl border border-ash bg-white px-3 text-sm font-normal text-primary placeholder:text-primary/45 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="mt-2 block h-10 w-full rounded-xl border border-ash bg-white px-3 text-sm font-normal text-primary placeholder:text-primary/45"
                   />
                 </label>
               </div>
             </section>
 
-            <div className="rounded-2xl border border-ash bg-white/60 p-4 text-sm font-medium sm:p-5">
-              <p id="requested-ready-label">
-                Expected ready date{" "}
-                <span className="font-normal text-primary/50">(optional)</span>
-              </p>
-              <p
-                id="requested-ready-help"
-                className="mt-1 text-xs font-normal leading-5 text-primary/55"
-              >
-                Tell us when you hope to have your laundry back. We’ll confirm
-                the estimated date.
-              </p>
+            <div className="rounded-2xl border border-[#dfe7dd] bg-[#f7f9f6] p-4 text-sm font-medium sm:p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p id="requested-ready-label">Expected ready date</p>
+                  <p
+                    id="requested-ready-help"
+                    className="mt-1 text-xs font-normal leading-5 text-primary/55"
+                  >
+                    Tell us when you hope to have your laundry back. We’ll
+                    confirm the estimated date.
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-medium text-primary/60">
+                  Optional
+                </span>
+              </div>
               <button
                 type="button"
                 aria-label={
@@ -357,18 +380,34 @@ const SchedulePickupModal = ({
                 aria-haspopup="dialog"
                 ref={calendarTriggerRef}
                 onClick={() => setIsCalendarOpen(true)}
-                className="mt-3 flex h-12 w-full items-center justify-between gap-3 rounded-xl border border-ash bg-white px-3 text-left text-sm font-normal text-primary transition-colors hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="mt-4 flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-white px-3 py-2 text-left text-sm font-normal text-primary transition-all hover:border-primary/40 hover:shadow-sm sm:px-4"
               >
-                <span className={selectedReadyDate ? "" : "text-primary/45"}>
-                  {selectedReadyDate
-                    ? new Intl.DateTimeFormat(undefined, {
-                        dateStyle: "short",
-                      }).format(selectedReadyDate)
-                    : "Select a date"}
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#e6ece4] text-primary">
+                    <LuCalendarDays size={18} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-medium uppercase tracking-[0.12em] text-primary/50">
+                      {selectedReadyDate ? "Selected date" : "Choose a date"}
+                    </span>
+                    <span
+                      className={`mt-0.5 block truncate text-sm font-semibold ${
+                        selectedReadyDate ? "text-primary" : "text-primary/55"
+                      }`}
+                    >
+                      {selectedReadyDate
+                        ? new Intl.DateTimeFormat(undefined, {
+                            dateStyle: "medium",
+                          }).format(selectedReadyDate)
+                        : "Select a preferred ready date"}
+                    </span>
+                  </span>
                 </span>
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-cream text-primary">
-                  <LuCalendarDays size={17} aria-hidden="true" />
-                </span>
+                <LuChevronRight
+                  size={17}
+                  aria-hidden="true"
+                  className="shrink-0 text-primary/55"
+                />
               </button>
 
               {isCalendarOpen && (
@@ -384,39 +423,11 @@ const SchedulePickupModal = ({
                     id="requested-ready-calendar"
                     ref={calendarRef}
                     aria-modal="true"
-                    aria-labelledby="ready-calendar-title"
-                    aria-describedby="ready-calendar-help"
+                    aria-label="Choose expected ready date"
                     onKeyDown={handleCalendarKeyDown}
-                    className="relative z-10 max-h-[88vh] w-full max-w-sm overflow-y-auto rounded-3xl border border-white/60 bg-cream p-4 text-primary shadow-2xl sm:p-5"
+                    className="relative z-10 w-full max-w-sm rounded-3xl border border-white/60 bg-cream p-3 text-primary shadow-2xl sm:p-4"
                   >
-                    <header className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
-                          Choose a date
-                        </p>
-                        <h3
-                          id="ready-calendar-title"
-                          className="mt-1 font-display text-2xl leading-none"
-                        >
-                          Expected ready date
-                        </h3>
-                        <p
-                          id="ready-calendar-help"
-                          className="mt-1 text-xs text-primary/55"
-                        >
-                          Select today or a future date.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={closeCalendar}
-                        className="min-h-10 shrink-0 rounded-xl border border-ash bg-white px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
-                      >
-                        Close
-                      </button>
-                    </header>
-
-                    <div className="mt-5 rounded-2xl border border-ash bg-white p-3 sm:p-4">
+                    <div className="rounded-2xl bg-white p-3 sm:p-4">
                       <div className="mb-3 flex items-center justify-between gap-3">
                         <button
                           type="button"
@@ -432,7 +443,7 @@ const SchedulePickupModal = ({
                                 ),
                             )
                           }
-                          className="flex size-10 items-center justify-center rounded-xl border border-ash bg-white text-primary transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-35"
+                          className="flex size-10 items-center justify-center rounded-xl border border-ash bg-white text-primary transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-35"
                         >
                           <LuChevronLeft size={17} aria-hidden="true" />
                         </button>
@@ -455,7 +466,7 @@ const SchedulePickupModal = ({
                                 ),
                             )
                           }
-                          className="flex size-10 items-center justify-center rounded-xl border border-ash bg-white text-primary transition-colors hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+                          className="flex size-10 items-center justify-center rounded-xl border border-ash bg-white text-primary transition-colors hover:bg-cream"
                         >
                           <LuChevronRight size={17} aria-hidden="true" />
                         </button>
@@ -486,41 +497,17 @@ const SchedulePickupModal = ({
                               isCurrentMonth={isCurrentMonth}
                               today={today}
                               requestedReadyOn={requestedReadyOn}
-                              onClick={() => selectReadyDate(date)}
+                              onClick={() => {
+                                if (dateValue === requestedReadyOn) {
+                                  setRequestedReadyOn("");
+                                  closeCalendar();
+                                } else {
+                                  selectReadyDate(date);
+                                }
+                              }}
                             />
                           );
                         })}
-                      </div>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ash pt-4">
-                      <p className="min-w-0 text-xs text-primary/60">
-                        {selectedReadyDate
-                          ? `Selected: ${new Intl.DateTimeFormat(undefined, {
-                              dateStyle: "medium",
-                            }).format(selectedReadyDate)}`
-                          : "No date selected"}
-                      </p>
-                      <div className="flex items-center gap-2">
-                        {requestedReadyOn && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setRequestedReadyOn("");
-                              closeCalendar();
-                            }}
-                            className="min-h-10 rounded-xl px-3 text-xs font-medium text-primary/70 transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
-                          >
-                            Clear date
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={closeCalendar}
-                          className="min-h-10 rounded-xl bg-primary px-4 text-xs font-medium text-cream transition-colors hover:bg-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
-                        >
-                          Done
-                        </button>
                       </div>
                     </div>
                   </dialog>
@@ -538,7 +525,7 @@ const SchedulePickupModal = ({
                 maxLength={2000}
                 rows={3}
                 placeholder="Any instructions or details we should know?"
-                className="mt-3 block w-full resize-y rounded-xl border border-ash bg-white px-3 py-2.5 text-sm font-normal text-primary placeholder:text-primary/45 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="mt-3 block w-full resize-y rounded-xl border border-ash bg-white px-3 py-2.5 text-sm font-normal text-primary placeholder:text-primary/45"
               />
             </label>
 
@@ -555,7 +542,7 @@ const SchedulePickupModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-ash px-5 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-ash px-5 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
             >
               Cancel
             </button>
@@ -567,7 +554,7 @@ const SchedulePickupModal = ({
                 !phoneNumber.trim() ||
                 !pickupAddress.trim()
               }
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-cream shadow-sm transition-colors hover:bg-pine hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-cream disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-cream shadow-sm transition-colors hover:bg-pine hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-cream disabled:cursor-not-allowed disabled:opacity-50"
             >
               <LuCalendarPlus size={16} />
               {submitButtonText}
@@ -597,7 +584,7 @@ function CalendarDayButton({
   if (isSelected) {
     dateColorClass = "bg-primary font-semibold text-cream shadow-sm";
   } else if (isCurrentMonth && !isDisabled) {
-    dateColorClass = "text-primary hover:bg-cream focus-visible:bg-cream";
+    dateColorClass = "text-primary hover:bg-cream";
   } else if (isCurrentMonth) {
     dateColorClass = "cursor-default text-primary/30";
   }
@@ -617,7 +604,7 @@ function CalendarDayButton({
       aria-pressed={isSelected}
       aria-current={isToday ? "date" : undefined}
       onClick={onClick}
-      className={`relative mx-auto flex size-10 items-center justify-center rounded-xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-default ${dateColorClass} ${todayClass}`}
+      className={`relative mx-auto flex size-10 items-center justify-center rounded-xl text-sm transition-colors disabled:cursor-default ${dateColorClass} ${todayClass}`}
     >
       {date.getDate()}
       {isToday && !isSelected && (
