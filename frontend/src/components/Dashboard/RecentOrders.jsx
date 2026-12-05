@@ -3,6 +3,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import {
   LuCalendarDays,
   LuCircleCheck,
+  LuArrowRight,
   LuSparkles,
   LuTruck,
   LuWashingMachine,
@@ -13,6 +14,7 @@ import {
   lockModalScroll,
   unlockModalScroll,
 } from "../../utils/modalScrollLock";
+import { formatAmount } from "../../utils/formatAmount";
 
 const ORDERS_PER_PAGE = 10;
 
@@ -24,9 +26,13 @@ const RecentOrders = ({
   title = "Recent washes",
   eyebrow = "The latest",
   showViewAll = true,
+  emptyTitle = "No washes just yet",
+  emptyDescription =
+    "Your washes will appear here after your first request.",
 }) => {
   const { onEditOrder, onOrderUpdated, onShowSuccessMessage } =
     useOutletContext();
+  const isHistoryView = limit === null;
   const visibleOrders = limit ? orders.slice(0, limit) : orders;
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -48,44 +54,82 @@ const RecentOrders = ({
 
   if (ordersStatus === "loading") {
     ordersContent = (
-      <p className="border-t border-ash px-6 py-8 text-sm text-primary/65">
-        Gathering your washes…
-      </p>
+      <div
+        className="flex items-center gap-3 border-t border-ash px-5 py-7 sm:px-6"
+        role="status"
+        aria-live="polite"
+      >
+        <span className="flex size-10 items-center justify-center rounded-full bg-cream text-primary">
+          <LuWashingMachine size={18} aria-hidden="true" />
+        </span>
+        <p className="text-sm text-primary/65">Gathering your washes…</p>
+      </div>
     );
   } else if (ordersStatus === "error") {
     ordersContent = (
-      <p
-        className="border-t border-ash px-6 py-8 text-sm text-red-800"
+      <div
+        className="m-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 sm:m-6"
         role="alert"
       >
-        {ordersError || "Could not load your washes."}
-      </p>
+        <p className="text-sm font-medium text-red-900">
+          Could not load your washes
+        </p>
+        <p className="mt-1 text-sm text-red-800">
+          {ordersError || "Try refreshing this page."}
+        </p>
+      </div>
     );
   } else if (pageOrders.length === 0) {
     ordersContent = (
-      <div className="border-t border-ash px-6 py-10 text-center">
-        <p className="font-display text-2xl text-primary">No washes just yet</p>
-        <p className="mt-2 text-sm text-primary/60">
-          Your orders will appear here once you request a pickup.
+      <div className="border-t border-ash bg-cream/25 px-5 py-12 text-center sm:px-6">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-ash bg-white text-primary shadow-sm">
+          <LuWashingMachine size={22} aria-hidden="true" />
+        </span>
+        <p className="mt-4 font-display text-2xl text-primary sm:text-3xl">
+          {emptyTitle}
+        </p>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-primary/65">
+          {emptyDescription}
         </p>
       </div>
     );
   } else {
     ordersContent = (
       <>
-        <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
-          {pageOrders.map((order) => (
-            <OrderCard
-              key={order.id}
-              order={order}
-              onViewDetails={() => setSelectedOrder(order)}
-            />
-          ))}
-        </div>
+        {isHistoryView ? (
+          <div className="space-y-3 p-4 sm:p-5">
+            <div
+              aria-hidden="true"
+              className="hidden grid-cols-[minmax(0,1.4fr)_minmax(8rem,.8fr)_minmax(7rem,.6fr)_minmax(8rem,.75fr)_6rem] gap-4 px-4 pb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-primary/45 md:grid"
+            >
+              <span>Wash</span>
+              <span>Ready by</span>
+              <span>Total</span>
+              <span>Status</span>
+            </div>
+            {pageOrders.map((order) => (
+              <WashHistoryRow
+                key={order.id}
+                order={order}
+                onViewDetails={() => setSelectedOrder(order)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-3 p-4 sm:p-5">
+            {pageOrders.map((order) => (
+              <WashHistoryRow
+                key={order.id}
+                order={order}
+                onViewDetails={() => setSelectedOrder(order)}
+              />
+            ))}
+          </div>
+        )}
         {pageCount > 1 && (
           <nav
             aria-label="Order pages"
-            className="flex flex-wrap items-center justify-between gap-3 border-t border-ash px-4 py-4 sm:px-6"
+            className="flex flex-wrap items-center justify-between gap-3 border-t border-ash bg-cream/30 px-4 py-4 sm:px-6"
           >
             <p className="text-xs text-primary/60" aria-live="polite">
               Showing {pageStart + 1}–
@@ -97,18 +141,18 @@ const RecentOrders = ({
                 type="button"
                 onClick={() => setCurrentPage(safeCurrentPage - 1)}
                 disabled={safeCurrentPage === 1}
-                className="min-h-10 rounded-full border border-ash px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-cream disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent disabled:hover:text-primary"
+                className="min-h-10 rounded-xl border border-ash bg-white px-4 py-2 text-xs font-medium text-primary transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white"
               >
                 Previous
               </button>
-              <span className="min-w-16 text-center text-xs text-primary/65">
+              <span className="min-w-24 rounded-xl bg-primary/5 px-3 py-2 text-center text-xs font-medium text-primary/70">
                 Page {safeCurrentPage} of {pageCount}
               </span>
               <button
                 type="button"
                 onClick={() => setCurrentPage(safeCurrentPage + 1)}
                 disabled={safeCurrentPage === pageCount}
-                className="min-h-10 rounded-full border border-ash px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-cream disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent disabled:hover:text-primary"
+                className="min-h-10 rounded-xl border border-ash bg-white px-4 py-2 text-xs font-medium text-primary transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white"
               >
                 Next
               </button>
@@ -120,25 +164,41 @@ const RecentOrders = ({
   }
 
   return (
-    <section className="col-span-12 overflow-hidden rounded-2xl border border-ash bg-white/45">
-      <div className="flex items-center justify-between px-5 py-5 sm:px-6">
+    <section className="col-span-12 overflow-hidden rounded-3xl border border-ash bg-white/75 shadow-sm">
+      <header className="flex flex-col justify-between gap-4 border-b border-ash px-5 py-5 sm:flex-row sm:items-center sm:px-6">
         <div>
-          {/* <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/50">
-            {eyebrow}
-          </p> */}
-          <h3 className="mt-1 font-display text-3xl leading-none text-primary">
+          <div className="flex flex-wrap items-center gap-2">
+            {eyebrow && (
+              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
+                {eyebrow}
+              </p>
+            )}
+            {ordersStatus === "ready" && (
+              <span className="rounded-full bg-primary/5 px-2.5 py-1 text-[10px] font-medium text-primary/65">
+                {visibleOrders.length}{" "}
+                {isHistoryView ? "washes" : "recent"}
+              </span>
+            )}
+          </div>
+          <h3 className="mt-1 font-display text-2xl leading-none text-primary sm:text-3xl">
             {title}
           </h3>
+          <p className="mt-2 text-xs text-primary/55 sm:text-sm">
+            {isHistoryView
+              ? "Browse each wash from pickup through delivery."
+              : "Track your latest wash; pickup & delivery are arranged for you."}
+          </p>
         </div>
         {showViewAll && (
           <Link
             to="/dashboard/washes"
-            className="rounded-full border border-ash px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-cream"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-primary px-4 py-2 text-xs font-medium text-cream transition-colors hover:bg-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:self-auto"
           >
-            View all
+            View wash history
+            <LuArrowRight size={14} aria-hidden="true" />
           </Link>
         )}
-      </div>
+      </header>
 
       {ordersContent}
       {selectedOrder && (
@@ -162,82 +222,103 @@ const RecentOrders = ({
 
 export default RecentOrders;
 
-function getStatusClass(status) {
-  const statusStyles = {
-    "awaiting pickup": "bg-[#f3ead8] text-[#7d6336]",
-    "picked up": "bg-[#e6e9e4] text-primary",
-    scheduled: "bg-[#e6e9e4] text-primary",
-    "in progress": "bg-[#dce7de] text-[#28543e]",
-    ready: "bg-[#e2ece3] text-[#2c5b40]",
-    delivered: "bg-[#e4e9e2] text-[#3d5945]",
-    cancelled: "bg-[#f2e3df] text-[#7b453c]",
-  };
+const statusStyles = {
+  "awaiting pickup": {
+    badge: "bg-[#f3ead8] text-[#7d6336]",
+  },
+  "picked up": {
+    badge: "bg-[#e6e9e4] text-primary",
+  },
+  scheduled: {
+    badge: "bg-[#e6e9e4] text-primary",
+  },
+  "in progress": {
+    badge: "bg-[#dce7de] text-[#28543e]",
+  },
+  ready: {
+    badge: "bg-[#e2ece3] text-[#2c5b40]",
+  },
+  delivered: {
+    badge: "bg-[#e4e9e2] text-[#3d5945]",
+  },
+  cancelled: {
+    badge: "bg-[#f2e3df] text-[#7b453c]",
+  },
+};
 
+function getStatusStyles(status) {
   return (
-    statusStyles[status.trim().toLowerCase()] ?? "bg-stone-100 text-stone-700"
+    statusStyles[status.trim().toLowerCase()] ?? {
+      badge: "bg-stone-100 text-stone-700",
+    }
   );
 }
 
 function StatusBadge({ status }) {
   return (
     <span
-      className={`${getStatusClass(status)} inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium`}
+      className={`${getStatusStyles(status).badge} inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium`}
     >
       {status}
     </span>
   );
 }
 
-const OrderCard = ({ order, onViewDetails }) => {
+function WashHistoryRow({ order, onViewDetails }) {
   const status = formatStatus(order.status);
-  const readyDateText = formatReadyDate(order.estimated_ready_on);
   const serviceLabel = getServiceSummary(order);
   const washIdLabel = formatWashId(order.wash_id);
-  const detailsAriaLabel =
-    "View details for " + serviceLabel + " " + washIdLabel;
 
   return (
-    <article className="min-w-0 rounded-xl border border-ash bg-white/70 p-4 transition-shadow hover:shadow-md sm:p-5">
-      <div className="flex min-w-0 items-start justify-between gap-3">
+    <article className="grid gap-3 rounded-2xl border border-ash bg-white/70 p-4 transition-colors hover:border-primary/20 hover:bg-cream/20 md:grid-cols-[minmax(0,1.4fr)_minmax(8rem,.8fr)_minmax(7rem,.6fr)_minmax(8rem,.75fr)_6rem] md:items-center md:gap-4">
+      <div className="flex min-w-0 items-center justify-between gap-3">
         <div className="min-w-0">
-          <h4 className="wrap-break-word font-medium capitalize text-primary">
+          <h4 className="wrap-break-word text-sm font-semibold capitalize text-primary">
             {serviceLabel}
           </h4>
-          <p className="mt-1 font-detail text-[11px] text-primary/55">
+          <p className="mt-1 font-detail text-[11px] text-primary/50">
             {washIdLabel}
           </p>
         </div>
+        <span className="md:hidden">
+          <StatusBadge status={status} />
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:contents">
+        <div className="min-w-0">
+          <p className="text-[10px] uppercase tracking-widest text-primary/45 md:sr-only">
+            Ready by
+          </p>
+          <p className="mt-1 truncate text-xs font-medium text-primary md:mt-0">
+            {formatReadyDate(order.estimated_ready_on)}
+          </p>
+        </div>
+        <div className="min-w-0">
+          <p className="text-[10px] uppercase tracking-widest text-primary/45 md:sr-only">
+            Total
+          </p>
+          <p className="mt-1 truncate text-xs font-medium text-primary md:mt-0">
+            {formatAmount(order.total_amount)}
+          </p>
+        </div>
+      </div>
+
+      <div className="hidden md:block">
         <StatusBadge status={status} />
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-ash pt-3">
-        <div>
-          <dt className="text-[10px] uppercase tracking-wide text-primary/50">
-            Ready by
-          </dt>
-          <dd className="mt-1 font-detail text-xs text-primary/75">
-            {readyDateText}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[10px] uppercase tracking-wide text-primary/50">
-            Total
-          </dt>
-          <dd className="mt-1 font-detail text-xs text-primary/75">
-            {formatAmount(order.total_amount)}
-          </dd>
-        </div>
-      </dl>
       <button
         type="button"
         onClick={onViewDetails}
-        className="mt-4 min-h-10 w-full rounded-full border border-ash px-3 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-cream"
-        aria-label={detailsAriaLabel}
+        aria-label={`View details for ${serviceLabel} ${washIdLabel}`}
+        className="inline-flex min-h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-ash bg-white px-2 text-xs font-medium text-primary transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
       >
-        View details
+        Details
+        <LuArrowRight size={14} aria-hidden="true" />
       </button>
     </article>
   );
-};
+}
 
 function OrderDetails({
   order,
@@ -296,108 +377,166 @@ function OrderDetails({
       />
       <section
         aria-labelledby="order-details-title"
-        className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-cream p-5 text-primary shadow-2xl sm:p-7"
+        className="relative z-10 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/50 bg-cream text-primary shadow-2xl"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-ash pb-4">
-          <div>
+        <header className="flex items-start justify-between gap-4 border-b border-ash bg-linear-to-br from-white to-cream px-5 py-5 sm:px-7">
+          <div className="min-w-0">
             <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
-              Order details
+              Wash receipt
             </p>
-            <h2
-              id="order-details-title"
-              className="mt-1 font-display text-3xl leading-none"
-            >
-              Order details
-            </h2>
-            <p className="mt-2 font-detail text-xs text-primary/60">{washId}</p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <h2
+                id="order-details-title"
+                className="font-display text-3xl leading-none"
+              >
+                Wash details
+              </h2>
+              <span className="rounded-full border border-ash bg-white/65 px-2.5 py-1 font-detail text-[11px] text-primary/65">
+                {washId}
+              </span>
+            </div>
+            <p className="mt-2 max-w-lg text-sm leading-5 text-primary/60">
+              Review pickup, delivery, and order details below.
+            </p>
           </div>
           <ModalCloseButton
             onClick={onClose}
             autoFocus
           />
-        </div>
+        </header>
 
-        <OrderTimeline order={order} />
-
-        {(canEditOrCancel) && (
-          <section className="mt-5 rounded-xl border border-ash bg-white/55 p-4">
-            {canEditOrCancel && (
-              <>
-                <p className="text-xs leading-5 text-primary/65">
-                  You can edit or cancel this request until it is picked up.
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={onEdit}
-                    className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-cream transition-colors hover:bg-pine"
-                  >
-                    Edit request
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsCancelConfirmationOpen(true)}
-                    disabled={isCancelling}
-                    className="rounded-full border border-red-300 px-4 py-2 text-xs font-medium text-red-800 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    Cancel request
-                  </button>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+          <section className="overflow-hidden rounded-2xl border border-primary/10 bg-primary text-cream shadow-sm">
+            <div className="p-4 sm:p-5">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                <div className="flex min-w-0 items-start gap-3">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-cream">
+                    <LuWashingMachine size={21} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-detail text-[10px] uppercase tracking-[0.14em] text-cream/60">
+                      Services
+                    </p>
+                    <p className="mt-1 wrap-break-word text-base font-medium capitalize sm:text-lg">
+                      {services.join(", ") || "Service not specified"}
+                    </p>
+                  </div>
                 </div>
-              </>
-            )}
-            {cancelError && (
-              <p role="alert" className="mt-3 text-sm text-red-800">
-                {cancelError}
-              </p>
-            )}
-          </section>
-        )}
-
-        <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
-          <OrderDetail label="Status" value={formatStatus(order.status)} />
-          <OrderDetail
-            label="Services"
-            value={services.join(", ") || "—"}
-          />
-          <OrderDetail
-            label="Ready by"
-            value={formatReadyDate(order.estimated_ready_on)}
-          />
-          {order.requested_ready_on && (
-            <OrderDetail
-              label="Requested ready date"
-              value={formatReadyDate(order.requested_ready_on)}
-            />
-          )}
-          <OrderDetail label="Total" value={formatAmount(order.total_amount)} />
-          <OrderDetail
-            label="Placed"
-            value={formatDateTime(order.created_at)}
-          />
-          <OrderDetail
-            label="Picked up"
-            value={formatDateTime(order.picked_up_on)}
-          />
-          <OrderDetail
-            label="Delivered"
-            value={formatDateTime(order.delivered_on)}
-          />
-          <OrderDetail label="Phone number" value={order.phone_number || "—"} />
-          <div className="sm:col-span-2">
-            <OrderDetail
-              label="Pickup address"
-              value={order.pickup_address || "—"}
-            />
-          </div>
-          {order.extra_message && (
-            <div className="sm:col-span-2">
-              <OrderDetail label="Extra message" value={order.extra_message} />
+                <StatusBadge status={formatStatus(order.status)} />
+              </div>
+              <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-4 sm:grid-cols-3">
+                <div>
+                  <dt className="text-[10px] uppercase tracking-[0.12em] text-cream/60">
+                    Ready by
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium">
+                    {formatReadyDate(order.estimated_ready_on)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[10px] uppercase tracking-[0.12em] text-cream/60">
+                    Total
+                  </dt>
+                  <dd className="mt-0.5 font-display text-xl font-medium">
+                    {formatAmount(order.total_amount)}
+                  </dd>
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <dt className="text-[10px] uppercase tracking-[0.12em] text-cream/60">
+                    Placed
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium">
+                    {formatDateTime(order.created_at)}
+                  </dd>
+                </div>
+              </dl>
             </div>
-          )}
-        </dl>
+          </section>
+
+          <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
+            <OrderTimeline order={order} />
+
+            <section aria-labelledby="pickup-details-title">
+              <div className="mb-3">
+                <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
+                  Pickup &amp; contact
+                </p>
+                <h3
+                  id="pickup-details-title"
+                  className="mt-1 font-display text-2xl leading-none text-primary"
+                >
+                  Order details
+                </h3>
+              </div>
+              <dl className="grid gap-3 sm:grid-cols-2">
+                {order.requested_ready_on && (
+                  <OrderDetail
+                    label="Requested ready date"
+                    value={formatReadyDate(order.requested_ready_on)}
+                  />
+                )}
+                <OrderDetail
+                  label="Phone number"
+                  value={order.phone_number || "—"}
+                />
+                <OrderDetail
+                  label="Picked up"
+                  value={formatDateTime(order.picked_up_on)}
+                />
+                <OrderDetail
+                  label="Delivered"
+                  value={formatDateTime(order.delivered_on)}
+                />
+                <div className="sm:col-span-2">
+                  <OrderDetail
+                    label="Pickup address"
+                    value={order.pickup_address || "—"}
+                  />
+                </div>
+                {order.extra_message && (
+                  <div className="sm:col-span-2">
+                    <OrderDetail
+                      label="Extra message"
+                      value={order.extra_message}
+                    />
+                  </div>
+                )}
+              </dl>
+            </section>
+          </div>
+        </div>
+        {canEditOrCancel && (
+          <footer className="flex flex-col gap-3 border-t border-ash bg-white/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div>
+              <p className="text-sm font-medium text-primary">
+                Need to make a change?
+              </p>
+              <p className="mt-0.5 text-xs text-primary/60">
+                You can edit or cancel until pickup.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={onEdit}
+                className="min-h-11 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-cream transition-colors hover:bg-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+              >
+                Edit request
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsCancelConfirmationOpen(true)}
+                disabled={isCancelling}
+                className="min-h-11 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-800 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Cancel request
+              </button>
+            </div>
+          </footer>
+        )}
       </section>
       {isCancelConfirmationOpen && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-primary/55 p-4">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-primary/55 p-4 backdrop-blur-sm">
           <button
             type="button"
             aria-label="Keep request"
@@ -474,18 +613,49 @@ function OrderTimeline({ order }) {
     { label: "Ready", Icon: LuSparkles },
     { label: "Delivered", Icon: LuCircleCheck, date: order.delivered_on },
   ];
+  const progressValue =
+    currentStep === undefined || cancelled
+      ? 0
+      : Math.round(((currentStep + 1) / steps.length) * 100);
 
   return (
-    <section className="mt-5 rounded-xl border border-ash bg-white/55 p-4 sm:p-5">
-      <h3 className="font-display text-xl leading-none text-primary">
-        Order progress
-      </h3>
+    <section className="rounded-2xl border border-ash bg-white/75 p-4 sm:p-5">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
+            Your wash
+          </p>
+          <h3 className="mt-1 font-display text-2xl leading-none text-primary">
+            Order progress
+          </h3>
+        </div>
+        {!cancelled && currentStep !== undefined && (
+          <span className="shrink-0 rounded-full bg-primary/5 px-2.5 py-1 text-[10px] font-medium text-primary/70">
+            {currentStep + 1} of {steps.length}
+          </span>
+        )}
+      </div>
       {cancelled && (
-        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-          This request was cancelled.
+        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-800">
+          This request was cancelled. No further progress will be shown.
         </p>
       )}
-      <ol aria-label="Order progress" className="mt-4">
+      {!cancelled && (
+        <div
+          className="mt-5 h-1.5 overflow-hidden rounded-full bg-ash/70"
+          role="progressbar"
+          aria-label="Order progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progressValue}
+        >
+          <div
+            className="h-full rounded-full bg-[#57846a] transition-[width] duration-300"
+            style={{ width: `${progressValue}%` }}
+          />
+        </div>
+      )}
+      <ol aria-label="Order progress stages" className="mt-5">
         {steps.map(({ label, Icon, date }, index) => {
           const isComplete = cancelled
             ? index === 0
@@ -503,25 +673,36 @@ function OrderTimeline({ order }) {
             <li
               key={label}
               aria-current={isCurrent ? "step" : undefined}
-              className="relative flex gap-3 pb-4 last:pb-0"
+              className="relative flex gap-3 pb-3 last:pb-0"
             >
-              <span className="relative flex w-8 shrink-0 justify-center">
-                {index < steps.length - 1 &&
-                  !cancelled &&
-                  currentStep !== undefined &&
-                  index < currentStep && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-0 -bottom-4 left-1/2 w-px -translate-x-1/2 bg-primary/45"
-                    />
-                  )}
+              <span className="relative flex w-9 shrink-0 justify-center">
+                {index < steps.length - 1 && !cancelled && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-9 -bottom-3 left-1/2 w-px -translate-x-1/2 ${
+                      currentStep !== undefined && index < currentStep
+                        ? "bg-[#57846a]/55"
+                        : "bg-ash"
+                    }`}
+                  />
+                )}
                 <span
-                  className={`relative z-10 flex size-8 items-center justify-center rounded-full ${stepClassName}`}
+                  className={`relative z-10 flex size-9 items-center justify-center rounded-full ring-4 ring-white ${
+                    isCurrent
+                      ? "scale-105 shadow-md shadow-primary/15"
+                      : "transition-colors"
+                  } ${stepClassName}`}
                 >
                   <Icon size={15} strokeWidth={1.7} />
                 </span>
               </span>
-              <span className="flex min-h-8 flex-col justify-center">
+              <span
+                className={`flex min-h-9 flex-1 flex-col justify-center ${
+                  isCurrent
+                    ? "rounded-xl bg-cream/70 px-3 py-2"
+                    : "py-1"
+                }`}
+              >
                 <span
                   className={`text-sm ${
                     isCurrent || isComplete
@@ -531,7 +712,7 @@ function OrderTimeline({ order }) {
                 >
                   {label}
                   {isCurrent && (
-                    <span className="ml-2 text-xs font-normal text-primary/55">
+                    <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary/70">
                       Current
                     </span>
                   )}
@@ -554,11 +735,13 @@ function OrderTimeline({ order }) {
 
 function OrderDetail({ label, value }) {
   return (
-    <div>
+    <div className="min-w-0 rounded-2xl border border-ash bg-white/65 p-4">
       <dt className="font-detail text-[10px] uppercase tracking-[0.14em] text-primary/50">
         {label}
       </dt>
-      <dd className="mt-1 wrap-break-word text-primary">{value}</dd>
+      <dd className="mt-1.5 wrap-break-word text-sm leading-6 text-primary">
+        {value}
+      </dd>
     </div>
   );
 }
@@ -570,19 +753,6 @@ function formatStatus(status = "") {
   if (normalized === "awaiting pickup") return "Awaiting pickup";
 
   return normalized.replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-function formatAmount(amount) {
-  if (amount == null) return "Pending";
-
-  const numericAmount = Number(amount);
-  if (!Number.isFinite(numericAmount)) return "Unavailable";
-
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    minimumFractionDigits: 0,
-  }).format(numericAmount);
 }
 
 function getServices(order) {
