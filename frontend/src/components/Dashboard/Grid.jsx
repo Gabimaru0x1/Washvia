@@ -1,4 +1,4 @@
-import StatCards from "./StatCards";
+import OrderStatusOverview from "./OrderStatusOverview";
 import RecentOrders from "./RecentOrders";
 
 const Grid = ({ orders, ordersStatus, ordersError }) => {
@@ -14,7 +14,7 @@ const Grid = ({ orders, ordersStatus, ordersError }) => {
           </h2>
         </div>
       </div>
-      <StatCards orders={orders} ordersStatus={ordersStatus} />
+      <OrderStatusOverview orders={orders} ordersStatus={ordersStatus} />
       <RecentOrders
         orders={orders}
         ordersStatus={ordersStatus}
