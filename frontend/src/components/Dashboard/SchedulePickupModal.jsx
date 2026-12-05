@@ -7,6 +7,10 @@ import {
 } from "react-icons/lu";
 import { createOrder, updateOrder } from "../../services/orders";
 import ModalCloseButton from "../ModalCloseButton";
+import {
+  lockModalScroll,
+  unlockModalScroll,
+} from "../../utils/modalScrollLock";
 
 const SERVICE_OPTIONS = [
   "Wash & Fold",
@@ -56,15 +60,8 @@ const SchedulePickupModal = ({
   const [requestError, setRequestError] = useState("");
 
   useEffect(() => {
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousDocumentOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousDocumentOverflow;
-    };
+    lockModalScroll();
+    return unlockModalScroll;
   }, []);
 
   useEffect(() => {
@@ -174,7 +171,7 @@ const SchedulePickupModal = ({
         <div className="flex items-start justify-between gap-4 border-b border-ash pb-5">
           <div>
             <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/55">
-              {isEditing ? "Edit pickup request............." : "Request a pickup"}
+              {isEditing ? "Edit pickup request" : "Request a pickup"}
             </p>
             <h2
               id="schedule-pickup-title"
