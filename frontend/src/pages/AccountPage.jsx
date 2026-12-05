@@ -29,6 +29,8 @@ const AccountPage = () => {
   const fullName = capitalizeName(
     [profile?.first_name, profile?.last_name].filter(Boolean).join(" "),
   );
+  const hasEmail = Boolean(profile?.email);
+  const hasPhoneNumber = Boolean(phoneNumber.trim());
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -69,74 +71,106 @@ const AccountPage = () => {
         showScheduleButton={false}
       />
 
-      <section className="mt-7 overflow-hidden rounded-2xl border border-ash bg-white/45">
-        <div className="flex items-center gap-4 border-b border-ash px-5 py-6 sm:px-7">
-          <span className="flex size-14 items-center justify-center rounded-full bg-primary font-display text-3xl text-cream">
-            {userName?.charAt(0)?.toUpperCase() || "W"}
-          </span>
-          <div>
-            <p className="font-display text-3xl leading-none text-primary">
-              {fullName || userName || "Your profile"}
-            </p>
-            <p className="mt-2 text-sm text-primary/60">
-              {profile?.email || "Email not provided"}
-            </p>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 sm:p-7">
-          <h2 className="font-display text-2xl text-primary">
-            Contact details
+      <section className="mt-6 flex items-center gap-4 rounded-2xl bg-primary p-5 text-cream shadow-sm sm:gap-5 sm:p-6">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full border border-cream/25 bg-cream font-display text-3xl text-primary sm:size-16">
+          {userName?.charAt(0)?.toUpperCase() || "W"}
+        </span>
+        <div className="min-w-0">
+          <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-cream/65">
+            Profile
+          </p>
+          <h2 className="mt-1 break-words font-display text-3xl leading-tight sm:text-4xl">
+            {fullName || userName || "Your profile"}
           </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-medium text-primary">
-              <span className="flex items-center gap-2">
-                <LuPhone size={15} strokeWidth={1.7} />
-                Phone number
-              </span>
-              <input
-                type="tel"
-                name="phone_number"
-                value={phoneNumber}
-                onChange={(event) => {
-                  setPhoneNumber(event.target.value);
-                  setSaveError("");
-                }}
-                maxLength={20}
-                autoComplete="tel"
-                className="mt-2 block h-11 w-full rounded-xl border border-ash bg-white px-3 text-sm font-normal text-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-              />
-            </label>
-            <label className="block text-sm font-medium text-primary">
-              <span className="flex items-center gap-2">
-                <LuMapPin size={15} strokeWidth={1.7} />
-                Pickup address
-              </span>
-              <input
-                type="text"
-                name="address"
-                value={address}
-                onChange={(event) => {
-                  setAddress(event.target.value);
-                  setSaveError("");
-                }}
-                maxLength={256}
-                autoComplete="street-address"
-                className="mt-2 block h-11 w-full rounded-xl border border-ash bg-white px-3 text-sm font-normal text-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-              />
-            </label>
-          </div>
+          <p className="mt-1 truncate text-sm text-cream/75">
+            {profile?.email || "Email not provided"}
+          </p>
+        </div>
+      </section>
 
-          <fieldset className="mt-7 border-t border-ash pt-5">
-            <legend className="font-display text-2xl text-primary">
-              Order updates
-            </legend>
-            <p className="mt-1 text-sm leading-5 text-primary/60">
-              Save your preferences for status updates. Email, SMS and WhatsApp
-              delivery aren’t enabled yet.
+      <form onSubmit={handleSubmit} className="mt-5">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <section className="rounded-2xl border border-ash bg-white/65 p-5 sm:p-6">
+            <div>
+              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
+                Keep your details current
+              </p>
+              <h2 className="mt-1 font-display text-2xl leading-none text-primary">
+                Contact details
+              </h2>
+              <p className="mt-2 text-sm text-primary/65">
+                We use these details for pickup and delivery.
+              </p>
+            </div>
+
+            <div className="mt-5 grid gap-4">
+              <label className="block text-sm font-medium text-primary">
+                <span className="flex items-center gap-2">
+                  <LuPhone size={15} strokeWidth={1.7} aria-hidden="true" />
+                  Phone number
+                </span>
+                <input
+                  type="tel"
+                  name="phone_number"
+                  value={phoneNumber}
+                  onChange={(event) => {
+                    setPhoneNumber(event.target.value);
+                    setSaveError("");
+                  }}
+                  maxLength={20}
+                  autoComplete="tel"
+                  className="mt-2 block h-11 w-full rounded-xl border border-ash bg-white px-3 text-sm font-normal text-primary transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block text-sm font-medium text-primary">
+                <span className="flex items-center gap-2">
+                  <LuMapPin size={15} strokeWidth={1.7} aria-hidden="true" />
+                  Pickup address
+                </span>
+                <input
+                  type="text"
+                  name="address"
+                  value={address}
+                  onChange={(event) => {
+                    setAddress(event.target.value);
+                    setSaveError("");
+                  }}
+                  maxLength={256}
+                  autoComplete="street-address"
+                  className="mt-2 block h-11 w-full rounded-xl border border-ash bg-white px-3 text-sm font-normal text-primary transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+            </div>
+          </section>
+
+          <fieldset className="min-w-0 rounded-2xl border border-ash bg-white/65 p-5 sm:p-6">
+            <legend className="sr-only">Order updates</legend>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
+                  Stay informed
+                </p>
+                <h2 className="mt-1 font-display text-2xl leading-none text-primary">
+                  Order updates
+                </h2>
+              </div>
+              <span className="rounded-full bg-primary/5 px-3 py-1.5 text-[11px] font-medium text-primary/65">
+                Preferences
+              </span>
+            </div>
+            <p className="mt-3 text-sm leading-5 text-primary/65">
+              Choose your preferred channels. Message delivery isn’t enabled
+              yet, but your preferences will be saved.
             </p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <label className="flex items-start gap-3 rounded-xl border border-ash bg-white/40 p-4 text-sm">
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-3">
+              <label
+                className={`flex min-h-20 items-start gap-3 rounded-xl border border-ash bg-white/65 p-4 ${
+                  hasEmail
+                    ? "cursor-pointer transition-colors hover:border-primary/35 hover:bg-white focus-within:ring-2 focus-within:ring-primary/15"
+                    : "cursor-not-allowed opacity-60"
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={emailOrderUpdates}
@@ -144,19 +178,25 @@ const AccountPage = () => {
                     setEmailOrderUpdates(event.target.checked);
                     setSaveError("");
                   }}
-                  disabled={!profile?.email}
+                  disabled={!hasEmail}
                   className="mt-0.5 size-4 shrink-0 accent-primary"
                 />
-                <span>
+                <span className="min-w-0">
                   <span className="block font-medium text-primary">
                     Email updates
                   </span>
-                  <span className="mt-1 block text-xs leading-5 text-primary/60">
+                  <span className="mt-1 block break-words text-xs leading-5 text-primary/65">
                     {profile?.email || "Add an email address to your account."}
                   </span>
                 </span>
               </label>
-              <label className="flex items-start gap-3 rounded-xl border border-ash bg-white/40 p-4 text-sm">
+              <label
+                className={`flex min-h-20 items-start gap-3 rounded-xl border border-ash bg-white/65 p-4 ${
+                  hasPhoneNumber
+                    ? "cursor-pointer transition-colors hover:border-primary/35 hover:bg-white focus-within:ring-2 focus-within:ring-primary/15"
+                    : "cursor-not-allowed opacity-60"
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={smsOrderUpdates}
@@ -164,19 +204,25 @@ const AccountPage = () => {
                     setSmsOrderUpdates(event.target.checked);
                     setSaveError("");
                   }}
-                  disabled={!phoneNumber.trim()}
+                  disabled={!hasPhoneNumber}
                   className="mt-0.5 size-4 shrink-0 accent-primary"
                 />
-                <span>
+                <span className="min-w-0">
                   <span className="block font-medium text-primary">
                     SMS updates
                   </span>
-                  <span className="mt-1 block text-xs leading-5 text-primary/60">
+                  <span className="mt-1 block break-words text-xs leading-5 text-primary/65">
                     {phoneNumber.trim() || "Add a phone number to your account."}
                   </span>
                 </span>
               </label>
-              <label className="flex items-start gap-3 rounded-xl border border-ash bg-white/40 p-4 text-sm">
+              <label
+                className={`flex min-h-20 items-start gap-3 rounded-xl border border-ash bg-white/65 p-4 ${
+                  hasPhoneNumber
+                    ? "cursor-pointer transition-colors hover:border-primary/35 hover:bg-white focus-within:ring-2 focus-within:ring-primary/15"
+                    : "cursor-not-allowed opacity-60"
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={whatsappOrderUpdates}
@@ -184,38 +230,46 @@ const AccountPage = () => {
                     setWhatsappOrderUpdates(event.target.checked);
                     setSaveError("");
                   }}
-                  disabled={!phoneNumber.trim()}
+                  disabled={!hasPhoneNumber}
                   className="mt-0.5 size-4 shrink-0 accent-primary"
                 />
-                <span>
+                <span className="min-w-0">
                   <span className="flex items-center gap-2 font-medium text-primary">
-                    <LuMessageCircle size={15} strokeWidth={1.7} />
+                    <LuMessageCircle
+                      size={15}
+                      strokeWidth={1.7}
+                      aria-hidden="true"
+                    />
                     WhatsApp updates
                   </span>
-                  <span className="mt-1 block text-xs leading-5 text-primary/60">
+                  <span className="mt-1 block break-words text-xs leading-5 text-primary/65">
                     {phoneNumber.trim() || "Add a phone number to your account."}
                   </span>
                 </span>
               </label>
             </div>
           </fieldset>
+        </div>
 
-          {saveError && (
-            <p role="alert" className="mt-4 text-sm text-red-800">
+        <div className="mt-5 flex flex-col gap-3 border-t border-ash pt-4 sm:flex-row sm:items-center sm:justify-between">
+          {saveError ? (
+            <p role="alert" className="text-sm text-red-800">
               {saveError}
             </p>
+          ) : (
+            <p className="text-xs text-primary/55">
+              Your preferences are saved with your contact details.
+            </p>
           )}
-          <div className="mt-5 flex justify-end border-t border-ash pt-4">
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-pine disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isSaving ? "Saving…" : "Save changes"}
-            </button>
-          </div>
-        </form>
-      </section>
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-pine disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+          >
+            {isSaving ? "Saving…" : "Save changes"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 };
