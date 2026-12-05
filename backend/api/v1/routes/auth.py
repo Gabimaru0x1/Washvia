@@ -7,7 +7,7 @@ from . import auth_bp
 from models.user import User
 from models import storage
 from api.v1.services.security import hash_password, check_password
-from api.v1.services.validation import is_valid_email
+from api.v1.services.validation import is_valid_email, capitalize_name
 
 
 @auth_bp.route('/csrf/', methods=['GET'], strict_slashes=False)
@@ -32,12 +32,11 @@ def signup():
     email = data.get('email')
     password = data.get('password')
     first_name = data.get('first_name')
-    if isinstance(first_name, str):
-        first_name = first_name.strip()
-        if first_name:
-            first_name = first_name[0].upper() + first_name[1:]
-        data['first_name'] = first_name
+    first_name = capitalize_name(first_name)
+    data['first_name'] = first_name
     last_name = data.get('last_name')
+    last_name = capitalize_name(last_name)
+    data['last_name'] = last_name
     address = data.get('address')
     phone_number = data.get('phone_number')
     role = "customer"
