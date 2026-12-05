@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import {
   LuCalendarDays,
@@ -9,6 +9,12 @@ import {
 } from "react-icons/lu";
 import { cancelOrder } from "../../services/orders";
 import ModalCloseButton from "../ModalCloseButton";
+import {
+  lockModalScroll,
+  unlockModalScroll,
+} from "../../utils/modalScrollLock";
+
+const ORDERS_PER_PAGE = 10;
 
 const RecentOrders = ({
   orders = [],
@@ -23,6 +29,21 @@ const RecentOrders = ({
     useOutletContext();
   const visibleOrders = limit ? orders.slice(0, limit) : orders;
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageCount = Math.ceil(visibleOrders.length / ORDERS_PER_PAGE);
+  const safeCurrentPage = Math.min(currentPage, Math.max(pageCount, 1));
+  const pageStart = (safeCurrentPage - 1) * ORDERS_PER_PAGE;
+  const pageOrders = visibleOrders.slice(
+    pageStart,
+    pageStart + ORDERS_PER_PAGE,
+  );
+
+  useEffect(() => {
+    if (currentPage !== safeCurrentPage) {
+      setCurrentPage(safeCurrentPage);
+    }
+  }, [currentPage, safeCurrentPage]);
+
   let ordersContent;
 
   if (ordersStatus === "loading") {
@@ -40,7 +61,7 @@ const RecentOrders = ({
         {ordersError || "Could not load your washes."}
       </p>
     );
-  } else if (visibleOrders.length === 0) {
+  } else if (pageOrders.length === 0) {
     ordersContent = (
       <div className="border-t border-ash px-6 py-10 text-center">
         <p className="font-display text-2xl text-primary">No washes just yet</p>
@@ -51,27 +72,50 @@ const RecentOrders = ({
     );
   } else {
     ordersContent = (
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-180 table-fixed border-collapse text-left">
-          <colgroup>
-            <col className="w-[30%]" />
-            <col className="w-[22%]" />
-            <col className="w-[18%]" />
-            <col className="w-[16%]" />
-            <col className="w-[14%]" />
-          </colgroup>
-          <TableHead />
-          <tbody>
-            {visibleOrders.map((order) => (
-              <TableRow
-                key={order.id}
-                order={order}
-                onViewDetails={() => setSelectedOrder(order)}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <>
+        <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
+          {pageOrders.map((order) => (
+            <OrderCard
+              key={order.id}
+              order={order}
+              onViewDetails={() => setSelectedOrder(order)}
+            />
+          ))}
+        </div>
+        {pageCount > 1 && (
+          <nav
+            aria-label="Order pages"
+            className="flex flex-wrap items-center justify-between gap-3 border-t border-ash px-4 py-4 sm:px-6"
+          >
+            <p className="text-xs text-primary/60" aria-live="polite">
+              Showing {pageStart + 1}–
+              {Math.min(pageStart + ORDERS_PER_PAGE, visibleOrders.length)} of{" "}
+              {visibleOrders.length} orders
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCurrentPage(safeCurrentPage - 1)}
+                disabled={safeCurrentPage === 1}
+                className="min-h-10 rounded-full border border-ash px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-cream disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent disabled:hover:text-primary"
+              >
+                Previous
+              </button>
+              <span className="min-w-16 text-center text-xs text-primary/65">
+                Page {safeCurrentPage} of {pageCount}
+              </span>
+              <button
+                type="button"
+                onClick={() => setCurrentPage(safeCurrentPage + 1)}
+                disabled={safeCurrentPage === pageCount}
+                className="min-h-10 rounded-full border border-ash px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-cream disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent disabled:hover:text-primary"
+              >
+                Next
+              </button>
+            </div>
+          </nav>
+        )}
+      </>
     );
   }
 
@@ -118,32 +162,7 @@ const RecentOrders = ({
 
 export default RecentOrders;
 
-const TableHead = () => {
-  return (
-    <thead>
-      <tr className="border-y border-ash bg-primary/4 font-detail text-[10px] uppercase tracking-[0.12em] text-primary/55">
-        <th scope="col" className="py-3 pl-5 font-medium sm:pl-6">
-          Order
-        </th>
-        <th scope="col" className="py-3 pr-5 font-medium">
-          Ready by
-        </th>
-        <th scope="col" className="py-3 font-medium">
-          Status
-        </th>
-        <th scope="col" className="py-3 font-medium">
-          Total
-        </th>
-        <th scope="col" className="py-3 pr-5 font-medium">
-          Details
-        </th>
-      </tr>
-    </thead>
-  );
-};
-
-const TableRow = ({ order, onViewDetails }) => {
-  const status = formatStatus(order.status);
+function getStatusClass(status) {
   const statusStyles = {
     "awaiting pickup": "bg-[#f3ead8] text-[#7d6336]",
     "picked up": "bg-[#e6e9e4] text-primary",
@@ -154,8 +173,23 @@ const TableRow = ({ order, onViewDetails }) => {
     cancelled: "bg-[#f2e3df] text-[#7b453c]",
   };
 
-  const statusClass =
-    statusStyles[status.trim().toLowerCase()] ?? "bg-stone-100 text-stone-700";
+  return (
+    statusStyles[status.trim().toLowerCase()] ?? "bg-stone-100 text-stone-700"
+  );
+}
+
+function StatusBadge({ status }) {
+  return (
+    <span
+      className={`${getStatusClass(status)} inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium`}
+    >
+      {status}
+    </span>
+  );
+}
+
+const OrderCard = ({ order, onViewDetails }) => {
+  const status = formatStatus(order.status);
   const readyDateText = formatReadyDate(order.estimated_ready_on);
   const serviceLabel = getServiceSummary(order);
   const washIdLabel = formatWashId(order.wash_id);
@@ -163,42 +197,45 @@ const TableRow = ({ order, onViewDetails }) => {
     "View details for " + serviceLabel + " " + washIdLabel;
 
   return (
-    <tr className="border-y border-ash/70 text-sm transition-colors hover:bg-primary/2.5">
-      <th
-        scope="row"
-        className="py-4 pl-5 text-left font-detail text-xs font-normal sm:pl-6"
-      >
-        <span className="flex flex-col gap-1">
-          <span className="font-medium capitalize text-primary">
+    <article className="min-w-0 rounded-xl border border-ash bg-white/70 p-4 transition-shadow hover:shadow-md sm:p-5">
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h4 className="wrap-break-word font-medium capitalize text-primary">
             {serviceLabel}
-          </span>
-          <span className="text-[11px] text-primary/55">{washIdLabel}</span>
-        </span>
-      </th>
-      <td className="py-4 pr-5 font-detail text-xs text-primary/65">
-        {readyDateText}
-      </td>
-      <td className="py-4">
-        <span
-          className={`${statusClass} inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium`}
-        >
-          {status}
-        </span>
-      </td>
-      <td className="py-4 font-detail text-xs text-primary/70">
-        {formatAmount(order.total_amount)}
-      </td>
-      <td className="py-4 pr-5">
-        <button
-          type="button"
-          onClick={onViewDetails}
-          className="whitespace-nowrap rounded-full border border-ash px-2 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-cream"
-          aria-label={detailsAriaLabel}
-        >
-          View details
-        </button>
-      </td>
-    </tr>
+          </h4>
+          <p className="mt-1 font-detail text-[11px] text-primary/55">
+            {washIdLabel}
+          </p>
+        </div>
+        <StatusBadge status={status} />
+      </div>
+      <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-ash pt-3">
+        <div>
+          <dt className="text-[10px] uppercase tracking-wide text-primary/50">
+            Ready by
+          </dt>
+          <dd className="mt-1 font-detail text-xs text-primary/75">
+            {readyDateText}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[10px] uppercase tracking-wide text-primary/50">
+            Total
+          </dt>
+          <dd className="mt-1 font-detail text-xs text-primary/75">
+            {formatAmount(order.total_amount)}
+          </dd>
+        </div>
+      </dl>
+      <button
+        type="button"
+        onClick={onViewDetails}
+        className="mt-4 min-h-10 w-full rounded-full border border-ash px-3 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-cream"
+        aria-label={detailsAriaLabel}
+      >
+        View details
+      </button>
+    </article>
   );
 };
 
@@ -217,6 +254,11 @@ function OrderDetails({
   const [cancelError, setCancelError] = useState("");
   const [isCancelConfirmationOpen, setIsCancelConfirmationOpen] =
     useState(false);
+
+  useEffect(() => {
+    lockModalScroll();
+    return unlockModalScroll;
+  }, []);
 
   async function confirmCancel() {
     if (isCancelling) return;
@@ -240,7 +282,7 @@ function OrderDetails({
     <dialog
       open
       aria-modal="true"
-      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-primary/50 p-4"
+      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-primary/55 p-4 backdrop-blur-sm"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -258,9 +300,9 @@ function OrderDetails({
       >
         <div className="flex items-start justify-between gap-4 border-b border-ash pb-4">
           <div>
-            {/* <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
+            <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
               Order details
-            </p> */}
+            </p>
             <h2
               id="order-details-title"
               className="mt-1 font-display text-3xl leading-none"
