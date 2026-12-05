@@ -70,7 +70,7 @@ const WashesPage = () => {
 
         <fieldset
           aria-label="Filter washes by status"
-          className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1"
+          className="mt-4 flex min-w-0 flex-wrap gap-2"
         >
           {statuses.map((status) => (
             <button
@@ -78,7 +78,7 @@ const WashesPage = () => {
               type="button"
               onClick={() => setSelectedStatus(status)}
               aria-pressed={selectedStatus === status}
-              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 ${
+              className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 ${
                 selectedStatus === status
                   ? "border-primary bg-primary text-cream shadow-sm"
                   : "border-ash bg-white text-primary/75 hover:border-primary/40 hover:bg-cream hover:text-primary"

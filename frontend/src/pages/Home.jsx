@@ -68,7 +68,7 @@ const Home = () => {
       }}
     >
       <div className="min-h-screen bg-cream text-primary">
-        <main className="overflow-hidden">
+        <main className="home-page overflow-hidden">
           <Nav authStatus={authStatus} />
           <HeroSection authStatus={authStatus} />
           <WhySection authStatus={authStatus} />

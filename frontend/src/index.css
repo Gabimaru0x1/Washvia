@@ -24,6 +24,10 @@
     @apply font-outfit;
   }
 
+  input[type="password"]::-ms-reveal {
+    display: none;
+  }
+
   button {
     @apply cursor-pointer;
   }
@@ -71,6 +75,11 @@ html.dashboard-scrollbar::-webkit-scrollbar-thumb:hover {
   }
 
   .menu-btn {
-    @apply absolute h-0.75 bg-white rounded-full;
+    @apply absolute h-0.75 bg-white rounded-lg;
   }
+}
+
+.home-page button,
+.home-page a[class*="rounded-full"] {
+  border-radius: var(--radius-lg);
 }
