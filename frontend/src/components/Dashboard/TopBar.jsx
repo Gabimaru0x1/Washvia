@@ -16,30 +16,34 @@ const TopBar = ({
   }).format(new Date());
 
   return (
-    <header className="flex flex-col gap-5 border-b border-ash pb-5 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p className="mb-2 font-detail text-[10px] uppercase tracking-[0.18em] text-primary/55">
+    <header className="flex flex-col gap-5 border-b border-ash/80 pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+      <div className="min-w-0">
+        <p className="mb-3 flex items-center gap-2 font-detail text-[10px] uppercase tracking-[0.18em] text-primary/55">
+          <span
+            aria-hidden="true"
+            className="size-1.5 shrink-0 rounded-full bg-[#81927e]"
+          />
           {eyebrow || today}
         </p>
-        <h1 className="font-display text-4xl leading-none tracking-tight text-primary sm:text-5xl">
+        <h1 className="font-display text-4xl leading-[0.98] tracking-tight text-primary sm:text-5xl lg:text-[3.5rem]">
           {title || (userName ? `Good evening, ${userName}.` : "Good morning.")}
         </h1>
-        <p className="mt-2 text-sm text-primary/65">
+        <p className="mt-3 max-w-xl text-sm leading-6 text-primary/65">
           {description || "Your laundry is in good hands."}
         </p>
       </div>
 
       {showScheduleButton && (
-        <div className="flex items-center">
-          <button
-            type="button"
-            onClick={onSchedulePickup}
-            className="flex shrink-0 items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-medium text-cream transition-colors hover:bg-pine"
-          >
-            <LuCalendarPlus size={16} />
-            <span>Request a pickup</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onSchedulePickup}
+          className="group inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-3 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-cream shadow-sm transition-colors hover:bg-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 sm:w-auto"
+        >
+          <span className="flex size-8 items-center justify-center rounded-lg bg-cream/15 transition-colors group-hover:bg-cream/20">
+            <LuCalendarPlus size={17} aria-hidden="true" />
+          </span>
+          <span>Request a pickup</span>
+        </button>
       )}
     </header>
   );

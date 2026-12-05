@@ -405,7 +405,9 @@ function OrderDetails({
           />
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:space-y-5 sm:p-6">
+          <OrderTimeline order={order} />
+
           <section className="overflow-hidden rounded-2xl border border-primary/10 bg-primary text-cream shadow-sm">
             <div className="p-4 sm:p-5">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
@@ -422,7 +424,6 @@ function OrderDetails({
                     </p>
                   </div>
                 </div>
-                <StatusBadge status={formatStatus(order.status)} />
               </div>
               <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-4 sm:grid-cols-3">
                 <div>
@@ -453,57 +454,53 @@ function OrderDetails({
             </div>
           </section>
 
-          <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
-            <OrderTimeline order={order} />
-
-            <section aria-labelledby="pickup-details-title">
-              <div className="mb-3">
-                <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
-                  Pickup &amp; contact
-                </p>
-                <h3
-                  id="pickup-details-title"
-                  className="mt-1 font-display text-2xl leading-none text-primary"
-                >
-                  Order details
-                </h3>
+          <section aria-labelledby="pickup-details-title">
+            <div className="mb-3">
+              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
+                Pickup &amp; contact
+              </p>
+              <h3
+                id="pickup-details-title"
+                className="mt-1 font-display text-2xl leading-none text-primary"
+              >
+                Order details
+              </h3>
+            </div>
+            <dl className="grid gap-3 sm:grid-cols-2">
+              {order.requested_ready_on && (
+                <OrderDetail
+                  label="Requested ready date"
+                  value={formatReadyDate(order.requested_ready_on)}
+                />
+              )}
+              <OrderDetail
+                label="Phone number"
+                value={order.phone_number || "—"}
+              />
+              <OrderDetail
+                label="Picked up"
+                value={formatDateTime(order.picked_up_on)}
+              />
+              <OrderDetail
+                label="Delivered"
+                value={formatDateTime(order.delivered_on)}
+              />
+              <div className="sm:col-span-2">
+                <OrderDetail
+                  label="Pickup address"
+                  value={order.pickup_address || "—"}
+                />
               </div>
-              <dl className="grid gap-3 sm:grid-cols-2">
-                {order.requested_ready_on && (
-                  <OrderDetail
-                    label="Requested ready date"
-                    value={formatReadyDate(order.requested_ready_on)}
-                  />
-                )}
-                <OrderDetail
-                  label="Phone number"
-                  value={order.phone_number || "—"}
-                />
-                <OrderDetail
-                  label="Picked up"
-                  value={formatDateTime(order.picked_up_on)}
-                />
-                <OrderDetail
-                  label="Delivered"
-                  value={formatDateTime(order.delivered_on)}
-                />
+              {order.extra_message && (
                 <div className="sm:col-span-2">
                   <OrderDetail
-                    label="Pickup address"
-                    value={order.pickup_address || "—"}
+                    label="Extra message"
+                    value={order.extra_message}
                   />
                 </div>
-                {order.extra_message && (
-                  <div className="sm:col-span-2">
-                    <OrderDetail
-                      label="Extra message"
-                      value={order.extra_message}
-                    />
-                  </div>
-                )}
-              </dl>
-            </section>
-          </div>
+              )}
+            </dl>
+          </section>
         </div>
         {canEditOrCancel && (
           <footer className="flex flex-col gap-3 border-t border-ash bg-white/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
@@ -613,36 +610,55 @@ function OrderTimeline({ order }) {
     { label: "Ready", Icon: LuSparkles },
     { label: "Delivered", Icon: LuCircleCheck, date: order.delivered_on },
   ];
+  const nextStep =
+    currentStep === undefined ? null : steps[currentStep + 1] ?? null;
   const progressValue =
     currentStep === undefined || cancelled
       ? 0
       : Math.round(((currentStep + 1) / steps.length) * 100);
 
   return (
-    <section className="rounded-2xl border border-ash bg-white/75 p-4 sm:p-5">
-      <div className="flex items-end justify-between gap-3">
+    <section className="rounded-2xl border border-[#dfe7dd] bg-[#f7f9f6] p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
-            Your wash
+            Wash tracking
           </p>
           <h3 className="mt-1 font-display text-2xl leading-none text-primary">
             Order progress
           </h3>
         </div>
-        {!cancelled && currentStep !== undefined && (
-          <span className="shrink-0 rounded-full bg-primary/5 px-2.5 py-1 text-[10px] font-medium text-primary/70">
-            {currentStep + 1} of {steps.length}
-          </span>
-        )}
+        <div className="flex flex-col items-start gap-1 sm:items-end">
+          <StatusBadge status={formatStatus(order.status)} />
+          {!cancelled && currentStep !== undefined && (
+            <span className="text-[11px] text-primary/55">
+              Step {currentStep + 1} of {steps.length}
+            </span>
+          )}
+        </div>
       </div>
       {cancelled && (
         <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-800">
           This request was cancelled. No further progress will be shown.
         </p>
       )}
+      {!cancelled && currentStep !== undefined && (
+        <p className="mt-3 text-sm text-primary/65">
+          {nextStep ? (
+            <>
+              Next up:{" "}
+              <span className="font-semibold text-primary">
+                {nextStep.label}
+              </span>
+            </>
+          ) : (
+            <span className="font-medium text-primary">Wash complete</span>
+          )}
+        </p>
+      )}
       {!cancelled && (
         <div
-          className="mt-5 h-1.5 overflow-hidden rounded-full bg-ash/70"
+          className="mt-4 h-1.5 overflow-hidden rounded-full bg-ash/70"
           role="progressbar"
           aria-label="Order progress"
           aria-valuemin={0}
@@ -655,7 +671,10 @@ function OrderTimeline({ order }) {
           />
         </div>
       )}
-      <ol aria-label="Order progress stages" className="mt-5">
+      <ol
+        aria-label="Order progress stages"
+        className="mt-4 lg:hidden"
+      >
         {steps.map(({ label, Icon, date }, index) => {
           const isComplete = cancelled
             ? index === 0
@@ -725,6 +744,76 @@ function OrderTimeline({ order }) {
                   </span>
                 )}
               </span>
+            </li>
+          );
+        })}
+      </ol>
+      <ol
+        aria-label="Order progress stages"
+        className="mt-5 hidden grid-cols-5 lg:grid"
+      >
+        {steps.map(({ label, Icon, date }, index) => {
+          const isComplete = cancelled
+            ? index === 0
+            : currentStep !== undefined && index < currentStep;
+          const isCurrent = !cancelled && currentStep === index;
+          const leftLineIsComplete =
+            !cancelled && currentStep !== undefined && currentStep >= index;
+          const rightLineIsComplete =
+            !cancelled && currentStep !== undefined && currentStep > index;
+          let stepClassName = "border border-ash bg-cream text-primary/40";
+          if (isComplete) {
+            stepClassName = "bg-[#dce4d8] text-primary";
+          }
+          if (isCurrent) {
+            stepClassName = "bg-primary text-cream";
+          }
+
+          return (
+            <li
+              key={label}
+              aria-current={isCurrent ? "step" : undefined}
+              className="relative flex min-w-0 flex-col items-center text-center"
+            >
+              {index > 0 && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-[18px] right-1/2 left-0 h-px ${
+                    leftLineIsComplete ? "bg-[#57846a]/55" : "bg-ash"
+                  }`}
+                />
+              )}
+              {index < steps.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-[18px] right-0 left-1/2 h-px ${
+                    rightLineIsComplete ? "bg-[#57846a]/55" : "bg-ash"
+                  }`}
+                />
+              )}
+              <span
+                className={`relative z-10 flex size-9 items-center justify-center rounded-full ring-4 ring-[#f7f9f6] ${
+                  isCurrent ? "shadow-md shadow-primary/15" : ""
+                } ${stepClassName}`}
+              >
+                <Icon size={15} strokeWidth={1.7} />
+              </span>
+              <span
+                className={`mt-2 text-xs ${
+                  isCurrent || isComplete
+                    ? "font-medium text-primary"
+                    : "text-primary/50"
+                }`}
+              >
+                {label}
+              </span>
+              {date && (isComplete || isCurrent) && (
+                <span className="mt-1 text-[10px] text-primary/55">
+                  {label === "Picked up"
+                    ? formatTimelineDate(date)
+                    : formatDateTime(date)}
+                </span>
+              )}
             </li>
           );
         })}

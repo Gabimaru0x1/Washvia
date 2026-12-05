@@ -46,10 +46,10 @@ const OrderStatusOverview = ({ orders = [], ordersStatus }) => {
             key={title}
             className="min-w-0 px-3 first:pl-0 last:pr-0 sm:px-5"
           >
-            <div className="flex min-h-8 items-start gap-1.5">
+            <div className="flex min-h-8 items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className={`mt-1.5 size-1.5 shrink-0 rounded-full ${dotClass}`}
+                className={`size-1.5 shrink-0 rounded-full ${dotClass}`}
               />
               <p className="text-[11px] leading-tight text-primary/65 sm:text-xs">
                 {title}
