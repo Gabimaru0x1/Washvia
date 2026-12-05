@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { logout } from "../services/auth.js";
 import Sidebar from "../components/Sidebar/Sidebar.jsx";
 import SchedulePickupModal from "../components/Dashboard/SchedulePickupModal.jsx";
+import { capitalizeName } from "../utils/capitalizeName.js";
 
 export default function UserLanding() {
   const location = useLocation();
@@ -220,7 +221,7 @@ export default function UserLanding() {
     );
   }
 
-  const firstName = profile?.first_name?.trim();
+  const firstName = capitalizeName(profile?.first_name?.trim() || "");
 
   return (
     <main className="min-h-screen bg-cream p-3 pb-24 text-primary sm:p-5 sm:pb-24 lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-5 lg:pb-5">
