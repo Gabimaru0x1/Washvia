@@ -6,6 +6,7 @@ import AuthFields from "../components/AuthFields";
 import InputField from "../components/InputField";
 import Button from "../components/Button";
 import ModalCloseButton from "../components/ModalCloseButton";
+import { LuArrowRight } from "react-icons/lu";
 import { validateForm } from "../utils/validateForm";
 
 const MIN_PASSWORD_LENGTH = 6;
@@ -94,113 +95,137 @@ export default function Signup({ onClose, onSwitchMode }) {
   }
 
   return (
-    <div className="relative z-10 w-full max-w-lg">
+    <div className="relative z-10 w-full max-w-4xl">
       <section
         aria-labelledby="signup-modal-title"
-        className="relative max-h-[92vh] w-full overflow-y-auto rounded-2xl bg-cream p-7 text-primary shadow-2xl sm:p-7"
+        className="grid max-h-[92vh] w-full overflow-hidden rounded-3xl bg-cream text-primary shadow-2xl sm:grid-cols-[0.8fr_1.2fr]"
       >
-        {error && (
-          <p
-            role="alert"
-            className="absolute left-5 right-5 top-5 z-9999 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 shadow-lg sm:left-7 sm:right-7"
-          >
-            {error}
-          </p>
-        )}
-        <div className="flex items-start justify-between gap-4 pb-3">
-          <div>
-            <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/55">
-              Join the Washvia routine
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-primary p-8 text-cream sm:flex">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 place-items-center rounded-full border border-cream/35 font-display text-2xl">
+              W
+            </span>
+            <span className="font-subtitle text-lg font-medium tracking-tight">
+              washvia
+            </span>
+          </div>
+          <div className="relative z-10">
+            <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-cream/65">
+              A simpler routine
             </p>
-            <h1
-              id="signup-modal-title"
-              className="mt-1 font-display text-3xl leading-none sm:text-4xl"
-            >
-              Make room in your day.
-            </h1>
-            <p className="mt-2 max-w-sm text-sm leading-5 text-primary/60">
-              A few details to get your clothing care started.
+            <p className="mt-3 font-display text-4xl leading-[0.95]">
+              Care for
+              <br />
+              what you wear.
             </p>
           </div>
-          <ModalCloseButton
-            onClick={onClose}
-            autoFocus
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-20 -right-20 size-56 rounded-full border border-cream/10"
           />
-        </div>
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-12 -right-12 size-40 rounded-full border border-cream/10"
+          />
+        </aside>
 
-        <form
-          noValidate
-          onSubmit={handleSubmit}
-          onChange={handleFormChange}
-          className="mt-3 space-y-3"
-        >
-          <div className="space-y-2">
-            <InputField
-              id={`${id}-first-name`}
-              htmlFor={`${id}-first-name`}
-              name="firstName"
-              type="text"
-              autoComplete="text"
-              value={firstName}
-              onChange={(event) => setFirstName(event.target.value)}
-              placeholder="First name"
-              error={fieldErrors.firstName || firstNameError}
-              icon={FiUser}
-              className="py-3!"
-              variant="editorial"
-              required
-            />
-
-            <AuthFields
-              email={email}
-              setEmail={setEmail}
-              password={password}
-              setPassword={setPassword}
-              emailError={fieldErrors.email}
-              passwordError={fieldErrors.password}
-              variant="editorial"
-              passwordVisible={passwordsVisible}
-              onTogglePassword={togglePasswords}
-              isSignup
-              inputClassName="py-3!"
-            />
-
-            <InputField
-              id={`${id}-confirm-password`}
-              htmlFor={`${id}-confirm-password`}
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              placeholder="Confirm password"
-              error={fieldErrors.confirmPassword}
-              passwordVisible={passwordsVisible}
-              showPasswordToggle={false}
-              className="py-3!"
-              variant="editorial"
-              required
-            />
+        <div className="max-h-[92vh] overflow-y-auto p-5 sm:p-8">
+          <div className="relative mb-10 flex items-start justify-between gap-4">
+            <div>
+              <p className="font-detail text-[10px] uppercase tracking-widest text-primary/55 sm:hidden">
+                Join Washvia
+              </p>
+              <h1
+                id="signup-modal-title"
+                className="mt-1 font-display text-3xl leading-none sm:text-4xl"
+              >
+                Create an account
+              </h1>
+              <p className="mt-2 text-sm text-primary/60">
+                Get started in a few steps.
+              </p>
+            </div>
+            <ModalCloseButton onClick={onClose} autoFocus />
+            {error && (
+              <p
+                role="alert"
+                className="absolute left-0 right-0 top-full z-20 mt-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-800 shadow-sm"
+              >
+                {error}
+              </p>
+            )}
           </div>
-          <Button
-            type="submit"
-            disabled={isSubmitting || isFormIncomplete}
-            className="min-h-11  mt-2 w-full rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-pine disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isSubmitting ? "Creating account…" : "Create account"}
-          </Button>
-        </form>
 
-        <div className="mt-3 flex items-center justify-center gap-1 pt-2">
-          <p className="text-sm text-primary/55">Already with Washvia?</p>
-          <Button
-            type="button"
-            onClick={onSwitchMode}
-            disabled={isSubmitting}
-            className="text-sm text-primary underline underline-offset-4"
+          <form
+            noValidate
+            onSubmit={handleSubmit}
+            onChange={handleFormChange}
+            className="space-y-4"
           >
-            Log In
-          </Button>
+            <div className="space-y-3">
+              <InputField
+                id={`${id}-first-name`}
+                htmlFor={`${id}-first-name`}
+                name="firstName"
+                type="text"
+                autoComplete="given-name"
+                value={firstName}
+                onChange={(event) => setFirstName(event.target.value)}
+                placeholder="First name"
+                error={fieldErrors.firstName || firstNameError}
+                icon={FiUser}
+                required
+              />
+
+              <AuthFields
+                email={email}
+                setEmail={setEmail}
+                password={password}
+                setPassword={setPassword}
+                emailError={fieldErrors.email}
+                passwordError={fieldErrors.password}
+                passwordVisible={passwordsVisible}
+                onTogglePassword={togglePasswords}
+                isSignup
+              />
+
+              <InputField
+                id={`${id}-confirm-password`}
+                htmlFor={`${id}-confirm-password`}
+                name="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                placeholder="Confirm password"
+                error={fieldErrors.confirmPassword}
+                passwordVisible={passwordsVisible}
+                showPasswordToggle={false}
+                required
+              />
+            </div>
+
+            <Button
+              type="submit"
+              disabled={isSubmitting || isFormIncomplete}
+              className="min-h-12 w-full gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-cream transition-colors hover:bg-pine disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSubmitting ? "Creating account…" : "Create account"}
+              {!isSubmitting && <LuArrowRight size={17} aria-hidden="true" />}
+            </Button>
+          </form>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-1 border-t border-ash/80 pt-4 text-sm">
+            <span className="text-primary/60">Already have an account?</span>
+            <Button
+              type="button"
+              onClick={onSwitchMode}
+              disabled={isSubmitting}
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              Sign in
+            </Button>
+          </div>
         </div>
       </section>
     </div>
