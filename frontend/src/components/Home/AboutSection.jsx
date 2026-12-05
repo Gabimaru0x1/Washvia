@@ -1,10 +1,6 @@
-import { LuArrowRight } from "react-icons/lu";
-import { useOpenSignup } from "./useOpenSignup";
 import { BrandMark, DetailBlock, SectionLabel } from "./SectionParts";
 
 const AboutSection = () => {
-  const openSignup = useOpenSignup();
-
   return (
     <section
       id="about"
