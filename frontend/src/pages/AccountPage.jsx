@@ -3,6 +3,7 @@ import { LuMapPin, LuMessageCircle, LuPhone } from "react-icons/lu";
 import { useOutletContext } from "react-router-dom";
 import TopBar from "../components/Dashboard/TopBar";
 import { updateCurrentUserProfile } from "../services/users";
+import { capitalizeName } from "../utils/capitalizeName.js";
 
 const AccountPage = () => {
   const {
@@ -25,9 +26,9 @@ const AccountPage = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
-  const fullName = [profile?.first_name, profile?.last_name]
-    .filter(Boolean)
-    .join(" ");
+  const fullName = capitalizeName(
+    [profile?.first_name, profile?.last_name].filter(Boolean).join(" "),
+  );
 
   async function handleSubmit(event) {
     event.preventDefault();
