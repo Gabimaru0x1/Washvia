@@ -8,12 +8,31 @@ const TopBar = ({
   showScheduleButton = true,
   onSchedulePickup,
 }) => {
+  const now = new Date();
   const today = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
-  }).format(new Date());
+  }).format(now);
+  const hour = now.getHours();
+  let greeting;
+  if (hour < 12) {
+    greeting = "Good morning";
+  } else if (hour < 17) {
+    greeting = "Good afternoon";
+  } else {
+    greeting = "Good evening";
+  }
+
+  let titleText = title;
+  if (!titleText) {
+    titleText = greeting;
+    if (userName) {
+      titleText += `, ${userName}`;
+    }
+    titleText += ".";
+  }
 
   return (
     <header className="flex flex-col gap-5 border-b border-ash/80 pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
@@ -26,9 +45,9 @@ const TopBar = ({
           {eyebrow || today}
         </p>
         <h1 className="font-display text-4xl leading-[0.98] tracking-tight text-primary sm:text-5xl lg:text-[3.5rem]">
-          {title || (userName ? `Good evening, ${userName}.` : "Good morning.")}
+          {titleText}
         </h1>
-        <p className="mt-3 max-w-xl text-sm leading-6 text-primary/65">
+        <p className="max-w-xl text-sm leading-6 text-primary/65">
           {description || "Your laundry is in good hands."}
         </p>
       </div>

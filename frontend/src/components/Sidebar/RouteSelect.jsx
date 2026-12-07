@@ -22,19 +22,19 @@ const RouteSelect = ({
     return (
       <nav
         aria-label="Dashboard"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-cream/10 bg-primary/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(25,45,41,0.12)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-2xl border border-ash/80 bg-white/95 p-1.5 shadow-[0_8px_28px_rgba(25,45,41,0.16)] backdrop-blur-md md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-1 px-2 py-1">
+        <div className="grid grid-cols-3 gap-1">
           {routes.map(({ Icon, path, title, end }) => (
             <NavLink
               key={path}
               to={path}
               end={end}
               className={({ isActive }) =>
-                `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cream/60 ${
+                `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/45 ${
                   isActive
-                    ? "bg-cream text-primary shadow-sm"
-                    : "text-cream/70 hover:bg-cream/10 hover:text-cream"
+                    ? "bg-primary text-cream shadow-sm"
+                    : "text-primary/65 hover:bg-cream hover:text-primary"
                 }`
               }
             >
@@ -65,10 +65,10 @@ const RouteSelect = ({
               to={path}
               end={end}
               className={({ isActive }) =>
-                `inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 ${
+                `inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 ${
                   isActive
                     ? "bg-primary text-cream shadow-sm"
-                    : "text-primary/70 hover:bg-primary/5 hover:text-primary"
+                    : "text-primary/70 hover:bg-[#e6ece4] hover:text-primary"
                 }`
               }
             >
@@ -93,9 +93,9 @@ const RouteSelect = ({
             to={path}
             end={end}
             className={({ isActive }) =>
-              `flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
+            `flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
                 isActive
-                  ? "bg-primary text-cream shadow-sm"
+                ? "bg-[#e6ece4] font-medium text-primary shadow-sm"
                   : "text-primary/70 hover:bg-primary/5 hover:text-primary"
               }`
             }
