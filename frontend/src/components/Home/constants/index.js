@@ -4,7 +4,7 @@ export const navLinks = [
   { href: "#home", label: "Home" },
   { href: "#about", label: "About" },
   { href: "#services", label: "Services" },
-  { href: "#why-washvia", label: "Why Washvia" },
+  { href: "#why-washvia", label: "Why Us" },
   { href: "#contact", label: "Contact" },
 ];
 
