@@ -9,7 +9,9 @@ import WhySection from "../components/Home/WhySection";
 import AboutSection from "../components/Home/AboutSection";
 import ServiceSection from "../components/Home/ServiceSection";
 import StartSection from "../components/Home/StartSection";
-import FooterSection from "../components/Home/FooterSection";
+import FooterSection, {
+  ContactModal,
+} from "../components/Home/FooterSection";
 
 const Home = () => {
   const [authStatus, setAuthStatus] = useState("checking");
@@ -62,6 +64,7 @@ const Home = () => {
       modals={{
         login: renderLoginModal,
         signup: renderSignupModal,
+        contact: renderContactModal,
       }}
     >
       <div className="min-h-screen bg-cream text-primary">
@@ -97,6 +100,10 @@ const renderLoginModal = (closeModal, openModal) => (
 
 const renderSignupModal = (closeModal, openModal) => (
   <SignupModal closeModal={closeModal} openModal={openModal} />
+);
+
+const renderContactModal = (closeModal) => (
+  <ContactModal onClose={closeModal} />
 );
 
 export default Home;
