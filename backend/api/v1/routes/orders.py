@@ -6,6 +6,7 @@ from . import orders_bp
 from models.order import Order
 from models import storage
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation
 
 
 ADMIN_ACCESS_ERROR = "Admin access required."
@@ -22,6 +23,7 @@ AVAILABLE_SERVICES = {
     "Duvet Wash",
     "Towel Wash",
     "Bedsheet Wash",
+    "Starch",
 }
 WASH_ID = 0
 
@@ -60,6 +62,25 @@ def order_response(order):
             order.delivered_on.isoformat() if order.delivered_on else None
         ),
     }
+
+
+def admin_order_response(order):
+    """Include the customer's display name in administrator order data."""
+    response = order_response(order)
+    user = order.user
+    name_parts = [
+        part.strip()
+        for part in (
+            user.first_name if user else None,
+            user.last_name if user else None,
+        )
+        if isinstance(part, str) and part.strip()
+    ]
+    response["customer_name"] = (
+        " ".join(name_parts)
+        or (user.email if user and user.email else "Unknown customer")
+    )
+    return response
 
 
 def _get_requested_services(data):
@@ -297,7 +318,7 @@ def list_admin_orders():
         return jsonify(error="Admin access required."), 403
 
     orders = storage.get_all_orders()
-    return jsonify([order_response(order) for order in orders])
+    return jsonify([admin_order_response(order) for order in orders])
 
 
 @orders_bp.route(
@@ -342,6 +363,49 @@ def set_estimated_ready_date(order_id):
 
 
 @orders_bp.route(
+    '/admin/orders/<order_id>/price',
+    methods=['PATCH'],
+    strict_slashes=False,
+)
+@login_required
+def set_order_price(order_id):
+    if current_user.role != "admin":
+        return jsonify(error=ADMIN_ACCESS_ERROR), 403
+
+    data = request.get_json(silent=True)
+    raw_price = data.get("total_amount") if isinstance(data, dict) else None
+
+    if isinstance(raw_price, bool) or not isinstance(
+        raw_price, (str, int, float)
+    ):
+        return jsonify(error="Enter a valid price."), 400
+
+    try:
+        amount = Decimal(str(raw_price))
+        if (
+            not amount.is_finite()
+            or amount < 0
+            or amount > Decimal("9999999999.99")
+            or amount.quantize(Decimal("0.01")) != amount
+        ):
+            return jsonify(
+                error=(
+                    "Price must be between 0 and 9999999999"
+                )
+            ), 400
+    except InvalidOperation:
+        return jsonify(error="Enter a valid price."), 400
+
+    order = storage.get(Order, order_id)
+    if order is None:
+        return jsonify(error=ORDER_NOT_FOUND_ERROR), 404
+
+    order.total_amount = amount
+    order.save()
+    return jsonify(order_response(order)), 200
+
+
+@orders_bp.route(
     '/admin/orders/<order_id>/picked_up',
     methods=['PATCH'],
     strict_slashes=False,
@@ -366,7 +430,7 @@ def mark_order_picked_up(order_id):
         ), 409
 
     order.picked_up_on = datetime.now(timezone.utc).replace(tzinfo=None)
-    order.status = "scheduled"
+    order.status = "Scheduled"
     order.save()
 
     return jsonify(order_response(order)), 200
@@ -389,7 +453,7 @@ def start_service(order_id):
     if order is None:
         return jsonify(error=ORDER_NOT_FOUND_ERROR), 404
 
-    if order.status != "scheduled":
+    if order.status.strip().lower() != "scheduled":
         return jsonify(
             error="Only scheduled orders can be marked in progress"
         ), 409

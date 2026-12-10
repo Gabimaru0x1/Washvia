@@ -2,6 +2,8 @@ from flask import jsonify, request
 from flask_login import current_user, login_required
 from . import dashboard_bp
 from api.v1.services.validation import capitalize_name
+from models import storage
+from models.user import User
 
 
 def profile_response(user):
@@ -11,6 +13,7 @@ def profile_response(user):
         "email": user.email,
         "phone_number": user.phone_number,
         "address": user.address,
+        "role": user.role,
         "email_order_updates": user.email_order_updates,
         "sms_order_updates": user.sms_order_updates,
         "whatsapp_order_updates": user.whatsapp_order_updates,
@@ -40,6 +43,26 @@ def update_current_user():
     current_user.save()
 
     return jsonify(profile_response(current_user))
+
+
+@dashboard_bp.route('/admin', methods=['GET'], strict_slashes=False)
+@login_required
+def list_admin_users():
+    if current_user.role != "admin":
+        return jsonify(error="Admin access required."), 403
+
+    users = storage.all(User).values()
+    return jsonify([
+        {
+            "id": user.id,
+            "first_name": user.first_name,
+            "email": user.email,
+            "phone_number": user.phone_number,
+            "address": user.address,
+            "role": user.role,
+        }
+        for user in users
+    ])
 
 
 def _validate_profile_updates(data, existing_phone_number):
