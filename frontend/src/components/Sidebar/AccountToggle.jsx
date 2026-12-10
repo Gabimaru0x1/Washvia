@@ -1,8 +1,8 @@
-const AccountToggle = ({ userName }) => {
+const AccountToggle = ({ userName, role = "user" }) => {
   return (
-    <div className="mb-6 border-b border-ash/70 pb-5">
+    <div className="mb-6 rounded-2xl border border-primary/10 bg-[#72cfc1]/35 p-3">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-ash/70 bg-cream font-display text-lg text-primary">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-primary/15 bg-[#ffcf4a] font-display text-lg text-primary">
           {userName?.charAt(0)?.toUpperCase() || "W"}
         </span>
         <div className="min-w-0">
@@ -10,7 +10,7 @@ const AccountToggle = ({ userName }) => {
             {userName || "Your account"}
           </span>
           <span className="mt-0.5 block text-xs text-primary/70">
-            Personal account
+            {role === "admin" ? "Administrator" : "Personal account"}
           </span>
         </div>
       </div>
