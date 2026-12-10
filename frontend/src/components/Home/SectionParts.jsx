@@ -7,7 +7,7 @@ export function SectionLabel({ children, dark = false }) {
         dark ? "border-cream/25 text-cream/85" : "border-ash text-primary/65"
       }`}
     >
-      <span className="size-1.5 rounded-xs bg-[#b8c5ac]" />
+      <span className="size-1.5 rounded-xs bg-[#ff7a68]" />
       {children}
     </div>
   );
@@ -25,9 +25,9 @@ export function FeatureLine({ children }) {
 export function BrandMark() {
   return (
     <div className="relative size-26 shrink-0">
-      <span className="absolute left-0 top-0 size-16 rounded-full bg-[#b8c5ac]" />
+      <span className="absolute left-0 top-0 size-16 rounded-full bg-[#ffcf4a]" />
       <span className="absolute left-5 top-5 size-16 rounded-full border-2 border-cream bg-primary" />
-      <span className="absolute left-10 top-10 flex size-16 items-center justify-center rounded-full border-2 border-cream bg-[#dce4d8] font-display text-3xl text-primary">
+      <span className="absolute left-10 top-10 flex size-16 items-center justify-center rounded-full border-2 border-cream bg-[#72cfc1] font-display text-3xl text-primary">
         W
       </span>
     </div>

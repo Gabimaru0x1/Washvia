@@ -39,51 +39,34 @@ const linkVariants = {
   },
 };
 
-const MobileNav = ({ onClose, onOpenContact }) => {
+const MobileNav = ({ onClose }) => {
   return (
     <motion.div
       variants={panelVariants}
       initial="hidden"
       animate="show"
       exit="exit"
-      className="fixed inset-x-0 bottom-0 top-18 z-20 overflow-y-auto bg-cream text-primary md:hidden"
+      className="fixed inset-x-0 bottom-0 top-18 z-20 overflow-y-auto border-t-2 border-primary bg-cream text-primary md:hidden"
     >
       <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-8">
         <nav aria-label="Mobile navigation">
-          <ul className="divide-y divide-primary/10 border-y border-primary/10">
+          <ul className="divide-y-2 divide-primary/10 border-y-2 border-primary/10">
             {navLinks.map((item) => (
               <motion.li key={item.label} variants={linkVariants}>
-                {item.label === "Contact" ? (
-                  <button
-                    type="button"
-                    onClick={onOpenContact}
-                    className="group flex w-full items-center justify-between py-3.5 text-left transition-colors hover:text-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                  >
-                    <span className="font-display text-3xl leading-none sm:text-4xl">
-                      {item.label}
-                    </span>
-                    <LuArrowUpRight
-                      size={20}
-                      className="text-primary/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
-                      aria-hidden="true"
-                    />
-                  </button>
-                ) : (
-                  <a
-                    href={item.href}
-                    onClick={onClose}
-                    className="group flex items-center justify-between py-3.5 transition-colors hover:text-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                  >
-                    <span className="font-display text-3xl leading-none sm:text-4xl">
-                      {item.label}
-                    </span>
-                    <LuArrowUpRight
-                      size={20}
-                      className="text-primary/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
-                      aria-hidden="true"
-                    />
-                  </a>
-                )}
+                <a
+                  href={item.href}
+                  onClick={onClose}
+                  className="group flex items-center justify-between py-3.5 transition-colors hover:text-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                >
+                  <span className="font-display text-3xl leading-none sm:text-4xl">
+                    {item.label}
+                  </span>
+                  <LuArrowUpRight
+                    size={20}
+                    className="text-primary/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                </a>
               </motion.li>
             ))}
           </ul>
@@ -96,7 +79,7 @@ const MobileNav = ({ onClose, onOpenContact }) => {
         >
           <h2
             id="mobile-contact-title"
-            className="mb-3 font-detail text-[10px] uppercase tracking-[0.18em] text-primary/55"
+            className="mb-3 font-detail text-xs uppercase tracking-[0.18em] text-primary/55"
           >
             Connect with us
           </h2>
@@ -106,7 +89,7 @@ const MobileNav = ({ onClose, onOpenContact }) => {
               target="_blank"
               rel="noreferrer"
               onClick={onClose}
-              className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-primary/10 bg-white/60 px-2 py-3 text-center text-xs font-medium transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-primary/10 bg-white px-2 py-3 text-center text-xs font-medium transition-colors hover:bg-[#ffcf4a]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
               <SiWhatsapp
                 size={19}
@@ -122,7 +105,7 @@ const MobileNav = ({ onClose, onOpenContact }) => {
                 target="_blank"
                 rel="noreferrer"
                 onClick={onClose}
-                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-primary/10 bg-white/60 px-2 py-3 text-center text-xs font-medium transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-primary/10 bg-white px-2 py-3 text-center text-xs font-medium transition-colors hover:bg-[#ffcf4a]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <Icon size={19} aria-hidden="true" />
                 {label}

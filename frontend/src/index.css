@@ -6,13 +6,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #223d3b; /* Washvia green */
-  --color-pine: #364c46; /* Pale Pine */
-  --color-cream: #f7f3ea;
-  --color-ash: #d7d1c9;
-  --color-ink: #231f20;
+  --color-primary: #173f3b;
+  --color-pine: #21564f;
+  --color-cream: #fff8eb;
+  --color-ash: #d7eadc;
+  --color-ink: #173f3b;
 
-  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Outfit", sans-serif;
   --font-subtitle: "Space Grotesk", "Inter", sans-serif;
   --font-detail: "IBM Plex Mono", ui-monospace, monospace;
   --font-inter: "Inter", sans-serif;
@@ -22,6 +22,8 @@
 @layer base {
   body {
     @apply font-outfit;
+    background-color: var(--color-cream);
+    color: var(--color-primary);
   }
 
   input[type="password"]::-ms-reveal {
@@ -33,9 +35,29 @@
   }
 }
 
-html.home-scrollbar,
+html.home-scrollbar {
+  --color-primary: #173f3b;
+  --color-pine: #21564f;
+  --color-cream: #fff8eb;
+  --color-ash: #d7eadc;
+  --color-ink: #173f3b;
+  --washvia-yellow: #ffcf4a;
+  --washvia-coral: #ff7a68;
+  --washvia-aqua: #72cfc1;
+  scrollbar-color: #173f3b #fff8eb;
+  scrollbar-width: thin;
+}
+
 html.dashboard-scrollbar {
-  scrollbar-color: #b8c5ac #f7f3ea;
+  --color-primary: #173f3b;
+  --color-pine: #21564f;
+  --color-cream: #fff8eb;
+  --color-ash: #d7eadc;
+  --color-ink: #173f3b;
+  --washvia-yellow: #ffcf4a;
+  --washvia-coral: #ff7a68;
+  --washvia-aqua: #72cfc1;
+  scrollbar-color: #173f3b #fff8eb;
   scrollbar-width: thin;
 }
 
@@ -44,26 +66,37 @@ html.dashboard-scrollbar::-webkit-scrollbar {
   width: 10px;
 }
 
-html.home-scrollbar::-webkit-scrollbar-track,
+html.home-scrollbar::-webkit-scrollbar-track {
+  background: #fff8eb;
+}
+
 html.dashboard-scrollbar::-webkit-scrollbar-track {
-  background: #f7f3ea;
+  background: #fff8eb;
 }
 
-html.home-scrollbar::-webkit-scrollbar-thumb,
-html.dashboard-scrollbar::-webkit-scrollbar-thumb {
-  border: 2px solid #f7f3ea;
+html.home-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid #fff8eb;
   border-radius: 9999px;
-  background: #b8c5ac;
+  background: #173f3b;
 }
 
-html.home-scrollbar::-webkit-scrollbar-thumb:hover,
+html.dashboard-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid #fff8eb;
+  border-radius: 9999px;
+  background: #173f3b;
+}
+
+html.home-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #ff7a68;
+}
+
 html.dashboard-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #364c46;
+  background: #ff7a68;
 }
 
 @layer components {
   .arrow-btn {
-    @apply inline-flex items-center gap-2 py-1 pl-5 pr-1 cursor-pointer rounded-full bg-primary text-white;
+    @apply inline-flex items-center gap-2 py-1 pl-5 pr-1 cursor-pointer rounded-lg bg-primary text-white;
   }
 
   .arrow-bg {
@@ -79,7 +112,15 @@ html.dashboard-scrollbar::-webkit-scrollbar-thumb:hover {
   }
 }
 
-.home-page button,
+.home-page button:not([class*="rounded-full"]),
 .home-page a[class*="rounded-full"] {
+  border-radius: var(--radius-lg);
+}
+
+button:not([class~="inset-0"]),
+input[type="button"],
+input[type="submit"],
+[role="button"],
+a[class*="rounded-"] {
   border-radius: var(--radius-lg);
 }

@@ -22,11 +22,6 @@ const Nav = ({ authStatus }) => {
     openModal("login");
   };
 
-  const handleContact = () => {
-    closeMenu();
-    openModal("contact");
-  };
-
   // const handleSignup = () => {
   //   closeMenu();
   //   openModal("signup");
@@ -38,7 +33,7 @@ const Nav = ({ authStatus }) => {
     } else {
       setMenuOpen(true);
     }
-  }
+  };
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -58,7 +53,7 @@ const Nav = ({ authStatus }) => {
     <>
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 top-0 z-30 border-b border-primary/10 bg-cream/95 px-4 py-3 text-primary backdrop-blur-md sm:px-8"
+        className="fixed inset-x-0 top-0 z-50 border-b-2 border-primary bg-cream/95 px-4 py-3 text-primary backdrop-blur-md sm:px-8"
       >
         <div className="mx-auto flex h-12 max-w-7xl items-center justify-between">
           <a
@@ -66,14 +61,14 @@ const Nav = ({ authStatus }) => {
             onClick={closeMenu}
             className="relative z-10 flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-white/70 font-display text-xl leading-none text-primary">
+            <span className="flex size-10 items-center justify-center rounded-xl border-2 border-primary bg-[#ffcf4a] font-display text-2xl leading-none text-primary shadow-[2px_2px_0_#173f3b] lg:size-11">
               W
             </span>
             <span>
-              <span className="block font-display text-2xl leading-none tracking-wide">
+              <span className="block font-display text-xl leading-none tracking-tight text-primary lg:text-2xl">
                 washvia
               </span>
-              <span className="mt-1 hidden font-detail text-[8px] uppercase tracking-[0.18em] text-primary/55 min-[380px]:block">
+              <span className="mt-1 hidden font-detail text-[9px] uppercase tracking-[0.2em] text-primary/60 lg:block">
                 garment care
               </span>
             </span>
@@ -83,23 +78,13 @@ const Nav = ({ authStatus }) => {
             <ul className="flex h-10 items-center gap-1">
               {navLinks.map((item) => (
                 <li key={item.label} className="flex h-full items-center">
-                  {item.label === "Contact" ? (
-                    <button
-                      type="button"
-                      onClick={handleContact}
-                      className="inline-flex h-full items-center rounded-lg px-2.5 text-xs font-medium text-primary/70 transition-colors hover:bg-white/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
-                    >
-                      {item.label}
-                    </button>
-                  ) : (
-                    <a
-                      href={item.href}
-                      onClick={closeMenu}
-                      className="inline-flex h-full items-center rounded-lg px-2.5 text-xs font-medium text-primary/70 transition-colors hover:bg-white/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
-                    >
-                      {item.label}
-                    </a>
-                  )}
+                  <a
+                    href={item.href}
+                    onClick={closeMenu}
+                    className="inline-flex h-full items-center rounded-lg px-2.5 text-sm font-medium text-primary/70 transition-colors hover:bg-white/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+                  >
+                    {item.label}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -114,7 +99,7 @@ const Nav = ({ authStatus }) => {
             {authStatus === "signed-in" ? (
               <Link
                 to="/dashboard"
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-medium text-cream transition-colors hover:bg-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2"
+                className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-4 text-sm font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2"
               >
                 Go to dashboard
                 <LuArrowRight size={13} aria-hidden="true" />
@@ -124,13 +109,13 @@ const Nav = ({ authStatus }) => {
                 type="button"
                 onClick={handleLogin}
                 disabled={authStatus === "checking"}
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-medium text-cream transition-colors hover:bg-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-4 text-sm font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
               >
                 {authStatus === "checking" ? (
                   "Checking…"
                 ) : (
                   <>
-                    login
+                    Login
                     <LuArrowRight size={13} aria-hidden="true" />
                   </>
                 )}
@@ -149,7 +134,7 @@ const Nav = ({ authStatus }) => {
             {authStatus === "signed-in" ? (
               <Link
                 to="/dashboard"
-                className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-[11px] font-medium text-cream transition-colors hover:bg-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2"
+                className="inline-flex h-9 items-center gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-3 text-[13px] font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2"
               >
                 Dashboard
                 <LuArrowRight size={13} aria-hidden="true" />
@@ -159,7 +144,7 @@ const Nav = ({ authStatus }) => {
                 type="button"
                 onClick={handleLogin}
                 disabled={authStatus === "checking"}
-                className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-[11px] font-medium text-cream transition-colors hover:bg-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex h-9 items-center gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-3 text-[13px] font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
               >
                 {authStatus === "checking" ? "Checking…" : "Login"}
                 {authStatus !== "checking" && (
@@ -173,13 +158,10 @@ const Nav = ({ authStatus }) => {
               className="bg-primary"
             />
           </div>
-
         </div>
       </nav>
       <AnimatePresence mode="wait">
-        {menuOpen && (
-          <MobileNav onClose={closeMenu} onOpenContact={handleContact} />
-        )}
+        {menuOpen && <MobileNav onClose={closeMenu} />}
       </AnimatePresence>
     </>
   );

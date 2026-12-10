@@ -1,5 +1,5 @@
 import { LuSparkles, LuShirt, LuWind, LuWashingMachine } from "react-icons/lu";
-import FacilityImg from "../../assets/washer-towels-pexels.jpg";
+import ServiceShirt from "../../assets/service-shirt.png";
 import { SectionLabel } from "./SectionParts";
 
 const services = [
@@ -29,13 +29,14 @@ const ServiceSection = () => {
   return (
     <section
       id="services"
-      className="scroll-mt-24 bg-[#182b29] px-5 py-14 text-cream sm:px-9 sm:py-18 lg:px-14 lg:py-22"
+      className="scroll-mt-24 border-y-2 border-primary bg-[#173f3b] px-5 py-14 text-cream sm:px-9 sm:py-18 lg:px-14 lg:py-22"
     >
       <div className="mx-auto w-full max-w-7xl">
         <SectionLabel dark>What we offer</SectionLabel>
-        <div className="grid gap-4 py-8 md:grid-cols-[1.2fr_0.8fr] md:items-end md:py-10">
-          <h2 className="max-w-3xl font-subtitle text-4xl font-medium leading-[1.02] tracking-tight sm:text-6xl">
-            Care for every kind of day.
+        <div className="grid gap-4 py-7 md:grid-cols-[1.25fr_0.75fr] md:items-end md:py-8">
+          <h2 className="max-w-3xl font-subtitle text-[clamp(2.7rem,6.5vw,5.25rem)] font-semibold leading-[0.88] tracking-[-0.06em]">
+            Care for every{" "}
+            <span className="block text-cream">kind of wear.</span>
           </h2>
           <p className="max-w-sm text-sm leading-6 text-cream/75 sm:text-base md:justify-self-end">
             From everyday laundry to garments that need extra attention, choose
@@ -53,7 +54,7 @@ const ServiceSection = () => {
                 <Icon
                   size={20}
                   strokeWidth={1.6}
-                  className="mt-1 text-[#b8c5ac]"
+                  className="mt-1 text-[#ffcf4a]"
                   aria-hidden="true"
                 />
                 <div>
@@ -68,20 +69,22 @@ const ServiceSection = () => {
             ))}
           </ul>
 
-          <figure className="group relative min-h-96 overflow-hidden rounded-3xl bg-primary sm:min-h-120 lg:min-h-full">
+          <figure className="group relative min-h-96 overflow-hidden rounded-3xl border-2 border-primary bg-[#72cfc1] sm:min-h-120 lg:min-h-full">
             <img
-              src={FacilityImg}
-              alt="Blue towels inside commercial washing machines"
+              src={ServiceShirt}
+              alt="Freshly pressed white dress shirt"
               loading="lazy"
-              className="absolute inset-0 size-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.025]"
+              className="absolute left-1/2 top-1/2 h-[82%] w-[92%] -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_24px_18px_rgba(23,63,59,0.28)] transition-transform duration-700 group-hover:scale-[1.025]"
             />
-            <div className="absolute inset-0 bg-linear-to-t from-primary/90 via-primary/15 to-transparent" />
-            <figcaption className="absolute inset-x-5 bottom-5 text-cream sm:inset-x-8 sm:bottom-8">
-              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-cream/75">
-                Thoughtful garment care
+            <span className="absolute left-3 top-3 -rotate-2 border-2 border-primary bg-[#ffcf4a] px-2 py-1 font-detail text-[8px] uppercase tracking-[0.14em] text-primary shadow-[3px_3px_0_#173f3b] sm:left-4 sm:top-4 sm:text-[9px]">
+              Freshly finished
+            </span>
+            <figcaption className="absolute inset-x-3 bottom-3 max-w-60 rounded-xl border-2 border-primary bg-cream p-3 text-primary shadow-[4px_4px_0_#173f3b] sm:inset-x-4 sm:bottom-4">
+              <p className="font-detail text-[8px] uppercase tracking-[0.14em] text-primary/60">
+                Always on schedule
               </p>
-              <p className="mt-2 max-w-sm font-display text-4xl leading-[0.95] sm:text-5xl">
-                Good care, from the first wash.
+              <p className="mt-1 font-display text-2xl leading-[0.95] sm:text-3xl">
+                Ready to wear.
               </p>
             </figcaption>
           </figure>
