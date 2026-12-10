@@ -43,7 +43,7 @@ const Modal = ({ onClose, labelledBy, children }) => {
       open
       aria-modal="true"
       aria-labelledby={labelledBy}
-      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-primary/55 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-primary/70 p-3 backdrop-blur-md sm:p-5"
       onCancel={(event) => {
         event.preventDefault();
         onClose();

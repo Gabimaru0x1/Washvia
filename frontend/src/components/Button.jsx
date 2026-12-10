@@ -3,7 +3,7 @@ const Button = ({ children, className = "", type = "button", disabled, ...props 
     <button
       type={type}
       disabled={disabled}
-      className={`inline-flex items-center justify-center rounded-full cursor-pointer ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg cursor-pointer ${className}`}
       {...props}
     >
       {children}

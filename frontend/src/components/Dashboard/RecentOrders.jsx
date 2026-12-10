@@ -24,7 +24,7 @@ const RecentOrders = ({
   ordersError = "",
   limit = 5,
   title = "Recent washes",
-  eyebrow = "The latest",
+  eyebrow = "Recent",
   showViewAll = true,
   emptyTitle = "No washes just yet",
   emptyDescription =
@@ -55,11 +55,11 @@ const RecentOrders = ({
   if (ordersStatus === "loading") {
     ordersContent = (
       <div
-        className="flex items-center gap-3 border-t border-ash px-5 py-7 sm:px-6"
+        className="flex items-center gap-3 border-t border-primary/10 px-5 py-7 sm:px-6"
         role="status"
         aria-live="polite"
       >
-        <span className="flex size-10 items-center justify-center rounded-full bg-cream text-primary">
+        <span className="flex size-10 items-center justify-center rounded-full bg-[#ffcf4a] text-primary">
           <LuWashingMachine size={18} aria-hidden="true" />
         </span>
         <p className="text-sm text-primary/65">Gathering your washes…</p>
@@ -68,21 +68,21 @@ const RecentOrders = ({
   } else if (ordersStatus === "error") {
     ordersContent = (
       <div
-        className="m-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 sm:m-6"
+        className="m-4 rounded-2xl border-2 border-[#ff7a68]/40 bg-[#ff7a68]/10 px-4 py-3 sm:m-6"
         role="alert"
       >
-        <p className="text-sm font-medium text-red-900">
+        <p className="text-sm font-semibold text-primary">
           Could not load your washes
         </p>
-        <p className="mt-1 text-sm text-red-800">
+        <p className="mt-1 text-sm text-primary/75">
           {ordersError || "Try refreshing this page."}
         </p>
       </div>
     );
   } else if (pageOrders.length === 0) {
     ordersContent = (
-      <div className="border-t border-ash bg-cream/25 px-5 py-12 text-center sm:px-6">
-        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-ash bg-white text-primary shadow-sm">
+      <div className="border-t border-primary/10 bg-cream px-5 py-12 text-center sm:px-6">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border-2 border-primary/15 bg-[#72cfc1]/35 text-primary">
           <LuWashingMachine size={22} aria-hidden="true" />
         </span>
         <p className="mt-4 font-display text-2xl text-primary sm:text-3xl">
@@ -103,7 +103,7 @@ const RecentOrders = ({
               className="hidden grid-cols-[minmax(0,1.4fr)_minmax(8rem,.8fr)_minmax(7rem,.6fr)_minmax(8rem,.75fr)_6rem] gap-4 px-4 pb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-primary/45 md:grid"
             >
               <span>Wash</span>
-              <span>Ready by</span>
+              <span>Ready date</span>
               <span>Total</span>
               <span>Status</span>
             </div>
@@ -129,7 +129,7 @@ const RecentOrders = ({
         {pageCount > 1 && (
           <nav
             aria-label="Order pages"
-            className="flex flex-wrap items-center justify-between gap-3 border-t border-ash bg-cream/30 px-4 py-4 sm:px-6"
+            className="flex flex-wrap items-center justify-between gap-3 border-t border-primary/10 bg-cream px-4 py-4 sm:px-6"
           >
             <p className="text-xs text-primary/60" aria-live="polite">
               Showing {pageStart + 1}–
@@ -141,18 +141,18 @@ const RecentOrders = ({
                 type="button"
                 onClick={() => setCurrentPage(safeCurrentPage - 1)}
                 disabled={safeCurrentPage === 1}
-                className="min-h-10 rounded-xl border border-ash bg-white px-4 py-2 text-xs font-medium text-primary transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white"
+                className="min-h-10 rounded-xl border border-primary/20 bg-white px-4 py-2 text-xs font-medium text-primary transition-colors hover:border-primary/40 hover:bg-[#ffcf4a]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white"
               >
                 Previous
               </button>
-              <span className="min-w-24 rounded-xl bg-primary/5 px-3 py-2 text-center text-xs font-medium text-primary/70">
+              <span className="min-w-24 rounded-xl bg-[#72cfc1]/25 px-3 py-2 text-center text-xs font-medium text-primary">
                 Page {safeCurrentPage} of {pageCount}
               </span>
               <button
                 type="button"
                 onClick={() => setCurrentPage(safeCurrentPage + 1)}
                 disabled={safeCurrentPage === pageCount}
-                className="min-h-10 rounded-xl border border-ash bg-white px-4 py-2 text-xs font-medium text-primary transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white"
+                className="min-h-10 rounded-xl border border-primary/20 bg-white px-4 py-2 text-xs font-medium text-primary transition-colors hover:border-primary/40 hover:bg-[#ffcf4a]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white"
               >
                 Next
               </button>
@@ -164,8 +164,8 @@ const RecentOrders = ({
   }
 
   return (
-    <section className="col-span-12 overflow-hidden rounded-3xl border border-ash bg-white/75 shadow-sm">
-      <header className="flex flex-col justify-between gap-4 border-b border-ash px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+    <section className="col-span-12 overflow-hidden rounded-3xl border-2 border-primary/15 bg-white shadow-[5px_5px_0_rgba(23,63,59,0.12)]">
+      <header className="flex justify-between gap-4 border-b-2 border-primary/10 bg-[#72cfc1]/20 px-5 py-5 sm:items-center sm:px-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             {eyebrow && (
@@ -174,27 +174,27 @@ const RecentOrders = ({
               </p>
             )}
             {ordersStatus === "ready" && (
-              <span className="rounded-full bg-primary/5 px-2.5 py-1 text-[10px] font-medium text-primary/65">
+              <span className="rounded-full bg-[#ffcf4a]/55 px-2.5 py-1 text-[10px] font-medium text-primary">
                 {visibleOrders.length}{" "}
-                {isHistoryView ? "washes" : "recent"}
+                {/* {isHistoryView ? "washes" : "recent"} */}
               </span>
             )}
           </div>
           <h3 className="mt-1 font-display text-2xl leading-none text-primary sm:text-3xl">
             {title}
           </h3>
-          <p className="mt-2 text-xs text-primary/55 sm:text-sm">
+          {/* <p className="mt-2 text-xs text-primary/55 sm:text-sm">
             {isHistoryView
               ? "Browse each wash from pickup through delivery."
               : "Track your latest wash; pickup & delivery are arranged for you."}
-          </p>
+          </p> */}
         </div>
         {showViewAll && (
           <Link
             to="/dashboard/washes"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-primary px-4 py-2 text-xs font-medium text-cream transition-colors hover:bg-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:self-auto"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border-2 border-primary bg-[#ff7a68] px-4 py-2 text-xs font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:self-auto"
           >
-            View wash history
+            View All
             <LuArrowRight size={14} aria-hidden="true" />
           </Link>
         )}
@@ -224,25 +224,25 @@ export default RecentOrders;
 
 const statusStyles = {
   "awaiting pickup": {
-    badge: "bg-[#f3ead8] text-[#7d6336]",
+    badge: "bg-primary/25 text-primary/70",
   },
   "picked up": {
-    badge: "bg-[#e6e9e4] text-primary",
+    badge: "bg-[#ffcf4a]/55 text-primary",
   },
   scheduled: {
-    badge: "bg-[#e6e9e4] text-primary",
+    badge: "bg-[#72cfc1]/55 text-primary/70",
   },
   "in progress": {
-    badge: "bg-[#dce7de] text-[#28543e]",
+    badge: "bg-[#ffcf4a]/55 text-primary/70",
   },
   ready: {
-    badge: "bg-[#e2ece3] text-[#2c5b40]",
+    badge: "bg-[#d7eadc] text-[#173f3b]",
   },
   delivered: {
-    badge: "bg-[#e4e9e2] text-[#3d5945]",
+    badge: "bg-primary/70 text-cream",
   },
   cancelled: {
-    badge: "bg-[#f2e3df] text-[#7b453c]",
+    badge: "bg-[#ff7a68]/25 text-[#7b3026]",
   },
 };
 
@@ -270,7 +270,7 @@ function WashHistoryRow({ order, onViewDetails }) {
   const washIdLabel = formatWashId(order.wash_id);
 
   return (
-    <article className="grid gap-3 rounded-2xl border border-ash bg-white/70 p-4 transition-colors hover:border-primary/20 hover:bg-cream/20 md:grid-cols-[minmax(0,1.4fr)_minmax(8rem,.8fr)_minmax(7rem,.6fr)_minmax(8rem,.75fr)_6rem] md:items-center md:gap-4">
+    <article className="grid gap-3 rounded-2xl border border-primary/15 p-4 transition-colors hover:border-primary/35 md:grid-cols-[minmax(0,1.4fr)_minmax(8rem,.8fr)_minmax(7rem,.6fr)_minmax(8rem,.75fr)_6rem] md:items-center md:gap-4">
       <div className="flex min-w-0 items-center justify-between gap-3">
         <div className="min-w-0">
           <h4 className="wrap-break-word text-sm font-semibold capitalize text-primary">
@@ -311,7 +311,7 @@ function WashHistoryRow({ order, onViewDetails }) {
         type="button"
         onClick={onViewDetails}
         aria-label={`View details for ${serviceLabel} ${washIdLabel}`}
-        className="inline-flex min-h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-ash bg-white px-2 text-xs font-medium text-primary transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+        className="inline-flex min-h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-primary/25 bg-white px-2 text-xs font-medium text-primary transition-colors hover:border-primary/40 hover:bg-[#72cfc1]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
       >
         Details
         <LuArrowRight size={14} aria-hidden="true" />
@@ -363,7 +363,8 @@ function OrderDetails({
     <dialog
       open
       aria-modal="true"
-      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-primary/55 p-4 backdrop-blur-sm"
+      aria-labelledby="order-details-title"
+      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-primary/65 p-3 backdrop-blur-sm sm:p-5"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -376,94 +377,87 @@ function OrderDetails({
         onClick={onClose}
       />
       <section
-        aria-labelledby="order-details-title"
-        className="relative z-10 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/50 bg-cream text-primary shadow-2xl"
+        className="relative z-10 flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/70 bg-[#fffdf7] text-primary shadow-2xl sm:max-h-[92vh]"
       >
-        <header className="flex items-start justify-between gap-4 border-b border-ash bg-linear-to-br from-white to-cream px-5 py-5 sm:px-7">
+        <header className="flex items-start justify-between gap-4 border-b border-ash bg-white px-5 py-4 sm:px-7 sm:py-5">
           <div className="min-w-0">
-            <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
-              Wash receipt
-            </p>
+            {/* <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
+              WASH DETAILS
+            </p> */}
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <h2
                 id="order-details-title"
-                className="font-display text-3xl leading-none"
+                className="font-display text-2xl leading-none sm:text-3xl"
               >
                 Wash details
               </h2>
-              <span className="rounded-full border border-ash bg-white/65 px-2.5 py-1 font-detail text-[11px] text-primary/65">
+              <span className="rounded-full border border-primary/15 bg-[#ffcf4a]/45 px-2.5 py-1 font-detail text-[11px] text-primary">
                 {washId}
               </span>
+              <StatusBadge status={formatStatus(order.status)} />
             </div>
-            <p className="mt-2 max-w-lg text-sm leading-5 text-primary/60">
-              Review pickup, delivery, and order details below.
-            </p>
+            {/* <p className="mt-2 max-w-lg text-sm leading-5 text-primary/60">
+              Your wash summary, pickup details, and progress.
+            </p> */}
           </div>
-          <ModalCloseButton
-            onClick={onClose}
-            autoFocus
-          />
+          <ModalCloseButton onClick={onClose} autoFocus />
         </header>
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:space-y-5 sm:p-6">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-7">
           <OrderTimeline order={order} />
 
-          <section className="overflow-hidden rounded-2xl border border-primary/10 bg-primary text-cream shadow-sm">
-            <div className="p-4 sm:p-5">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                <div className="flex min-w-0 items-start gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-cream">
-                    <LuWashingMachine size={21} aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-detail text-[10px] uppercase tracking-[0.14em] text-cream/60">
-                      Services
-                    </p>
-                    <p className="mt-1 wrap-break-word text-base font-medium capitalize sm:text-lg">
-                      {services.join(", ") || "Service not specified"}
-                    </p>
-                  </div>
-                </div>
+          <section className="rounded-2xl border border-primary/10 bg-white p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
+                  Wash summary
+                </p>
+                {/* <h3 className="mt-1 font-display text-xl leading-tight text-primary sm:text-2xl">
+                  {services.length === 1 ? "Selected service" : "Selected services"}
+                </h3> */}
               </div>
-              <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-4 sm:grid-cols-3">
-                <div>
-                  <dt className="text-[10px] uppercase tracking-[0.12em] text-cream/60">
-                    Ready by
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium">
-                    {formatReadyDate(order.estimated_ready_on)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[10px] uppercase tracking-[0.12em] text-cream/60">
-                    Total
-                  </dt>
-                  <dd className="mt-0.5 font-display text-xl font-medium">
-                    {formatAmount(order.total_amount)}
-                  </dd>
-                </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <dt className="text-[10px] uppercase tracking-[0.12em] text-cream/60">
-                    Placed
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium">
-                    {formatDateTime(order.created_at)}
-                  </dd>
-                </div>
-              </dl>
+              <span className="rounded-full bg-[#ffcf4a]/45 px-3 py-1.5 text-xs font-semibold text-primary">
+                {services.length} {services.length === 1 ? "service" : "services"}
+              </span>
             </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(services.length ? services : ["Service not specified"]).map(
+                (service) => (
+                  <span
+                    key={service}
+                    className="rounded-xl border border-primary/10 bg-[#f0f8f6] px-3 py-2 text-sm font-medium capitalize text-primary"
+                  >
+                    {service}
+                  </span>
+                ),
+              )}
+            </div>
+            <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+              <OrderDetail
+                label="Ready date"
+                value={formatReadyDate(order.estimated_ready_on)}
+              />
+              <OrderDetail
+                label="Total"
+                value={formatAmount(order.total_amount)}
+              />
+              <OrderDetail
+                label="Requested date"
+                value={formatDateTime(order.created_at)}
+              />
+            </dl>
           </section>
 
           <section aria-labelledby="pickup-details-title">
-            <div className="mb-3">
-              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
-                Pickup &amp; contact
-              </p>
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+              {/* <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
+                Pickup information
+              </p> */}
               <h3
                 id="pickup-details-title"
-                className="mt-1 font-display text-2xl leading-none text-primary"
+                className="w-full font-display text-1xl leading-none text-primary"
               >
-                Order details
+                Pickup details
               </h3>
             </div>
             <dl className="grid gap-3 sm:grid-cols-2">
@@ -476,14 +470,6 @@ function OrderDetails({
               <OrderDetail
                 label="Phone number"
                 value={order.phone_number || "—"}
-              />
-              <OrderDetail
-                label="Picked up"
-                value={formatDateTime(order.picked_up_on)}
-              />
-              <OrderDetail
-                label="Delivered"
-                value={formatDateTime(order.delivered_on)}
               />
               <div className="sm:col-span-2">
                 <OrderDetail
@@ -503,7 +489,7 @@ function OrderDetails({
           </section>
         </div>
         {canEditOrCancel && (
-          <footer className="flex flex-col gap-3 border-t border-ash bg-white/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <footer className="flex flex-col gap-3 border-t border-ash bg-white px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:pb-4">
             <div>
               <p className="text-sm font-medium text-primary">
                 Need to make a change?
@@ -516,7 +502,7 @@ function OrderDetails({
               <button
                 type="button"
                 onClick={onEdit}
-                className="min-h-11 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-cream transition-colors hover:bg-pine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+                className="min-h-11 flex-1 rounded-xl border-2 border-primary bg-[#ff7a68] px-4 py-2 text-sm font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 sm:flex-none"
               >
                 Edit request
               </button>
@@ -524,7 +510,7 @@ function OrderDetails({
                 type="button"
                 onClick={() => setIsCancelConfirmationOpen(true)}
                 disabled={isCancelling}
-                className="min-h-11 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-800 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 flex-1 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-800 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
               >
                 Cancel request
               </button>
@@ -533,7 +519,7 @@ function OrderDetails({
         )}
       </section>
       {isCancelConfirmationOpen && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-primary/55 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-primary/70 p-3 backdrop-blur-md sm:p-4">
           <button
             type="button"
             aria-label="Keep request"
@@ -546,7 +532,7 @@ function OrderDetails({
             aria-modal="true"
             aria-labelledby="cancel-confirmation-title"
             aria-describedby="cancel-confirmation-description"
-            className="relative z-10 w-full max-w-sm rounded-2xl bg-cream p-6 text-primary shadow-2xl"
+            className="relative z-10 w-full max-w-sm rounded-2xl border border-white/70 bg-[#fffdf7] p-5 text-primary shadow-2xl sm:p-6"
           >
             <h2
               id="cancel-confirmation-title"
@@ -572,7 +558,7 @@ function OrderDetails({
                 onClick={() => setIsCancelConfirmationOpen(false)}
                 disabled={isCancelling}
                 autoFocus
-                className="rounded-full border border-ash px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full border-2 border-primary/20 px-4 py-2 text-xs font-medium text-primary transition-colors hover:bg-[#ffcf4a]/30 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Keep request
               </button>
@@ -580,7 +566,7 @@ function OrderDetails({
                 type="button"
                 onClick={confirmCancel}
                 disabled={isCancelling}
-                className="rounded-full bg-red-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full border-2 border-red-900 bg-red-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isCancelling ? "Cancelling…" : "Yes, cancel"}
               </button>
@@ -610,39 +596,34 @@ function OrderTimeline({ order }) {
     { label: "Ready", Icon: LuSparkles },
     { label: "Delivered", Icon: LuCircleCheck, date: order.delivered_on },
   ];
-  const nextStep =
-    currentStep === undefined ? null : steps[currentStep + 1] ?? null;
+  // const nextStep =
+  //   currentStep === undefined ? null : steps[currentStep + 1] ?? null;
   const progressValue =
     currentStep === undefined || cancelled
       ? 0
       : Math.round(((currentStep + 1) / steps.length) * 100);
 
   return (
-    <section className="rounded-2xl border border-[#dfe7dd] bg-[#f7f9f6] p-4 sm:p-5">
+    <section className="rounded-2xl border border-primary/10 bg-[#f0f8f6] p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
-            Wash tracking
+            Wash progress
           </p>
-          <h3 className="mt-1 font-display text-2xl leading-none text-primary">
-            Order progress
-          </h3>
+          {/* <h3 className="mt-1 font-display text-2xl leading-none text-primary">
+            Wash progress
+          </h3> */}
         </div>
-        <div className="flex flex-col items-start gap-1 sm:items-end">
+        {/* <div className="flex flex-col items-start gap-1 sm:items-end">
           <StatusBadge status={formatStatus(order.status)} />
-          {!cancelled && currentStep !== undefined && (
-            <span className="text-[11px] text-primary/55">
-              Step {currentStep + 1} of {steps.length}
-            </span>
-          )}
-        </div>
+        </div> */}
       </div>
       {cancelled && (
-        <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-800">
-          This request was cancelled. No further progress will be shown.
+        <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-800">
+          This request was cancelled.
         </p>
       )}
-      {!cancelled && currentStep !== undefined && (
+      {/* {!cancelled && currentStep !== undefined && (
         <p className="mt-3 text-sm text-primary/65">
           {nextStep ? (
             <>
@@ -655,21 +636,14 @@ function OrderTimeline({ order }) {
             <span className="font-medium text-primary">Wash complete</span>
           )}
         </p>
-      )}
+      )} */}
       {!cancelled && (
-        <div
-          className="mt-4 h-1.5 overflow-hidden rounded-full bg-ash/70"
-          role="progressbar"
+        <progress
+          className="mt-4 h-1.5 w-full appearance-none overflow-hidden rounded-full bg-ash/70 [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-ash/70 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[#72cfc1] [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-[#72cfc1]"
           aria-label="Order progress"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progressValue}
-        >
-          <div
-            className="h-full rounded-full bg-[#57846a] transition-[width] duration-300"
-            style={{ width: `${progressValue}%` }}
-          />
-        </div>
+          value={progressValue}
+          max={100}
+        />
       )}
       <ol
         aria-label="Order progress stages"
@@ -682,7 +656,7 @@ function OrderTimeline({ order }) {
           const isCurrent = !cancelled && currentStep === index;
           let stepClassName = "border border-ash bg-cream text-primary/40";
           if (isComplete) {
-            stepClassName = "bg-[#dce4d8] text-primary";
+            stepClassName = "bg-[#72cfc1] text-primary";
           }
           if (isCurrent) {
             stepClassName = "bg-primary text-cream";
@@ -698,15 +672,15 @@ function OrderTimeline({ order }) {
                 {index < steps.length - 1 && !cancelled && (
                   <span
                     aria-hidden="true"
-                    className={`absolute top-9 -bottom-3 left-1/2 w-px -translate-x-1/2 ${
+                    className={`absolute top-9 -bottom-3 left-1/2 z-0 w-px -translate-x-1/2 ${
                       currentStep !== undefined && index < currentStep
-                        ? "bg-[#57846a]/55"
+                        ? "bg-[#72cfc1]"
                         : "bg-ash"
                     }`}
                   />
                 )}
                 <span
-                  className={`relative z-10 flex size-9 items-center justify-center rounded-full ring-4 ring-white ${
+                  className={`relative z-10 isolate flex size-9 items-center justify-center rounded-full ring-4 ring-[#f0f8f6] ${
                     isCurrent
                       ? "scale-105 shadow-md shadow-primary/15"
                       : "transition-colors"
@@ -763,7 +737,7 @@ function OrderTimeline({ order }) {
             !cancelled && currentStep !== undefined && currentStep > index;
           let stepClassName = "border border-ash bg-cream text-primary/40";
           if (isComplete) {
-            stepClassName = "bg-[#dce4d8] text-primary";
+            stepClassName = "bg-[#72cfc1] text-primary";
           }
           if (isCurrent) {
             stepClassName = "bg-primary text-cream";
@@ -778,21 +752,21 @@ function OrderTimeline({ order }) {
               {index > 0 && (
                 <span
                   aria-hidden="true"
-                  className={`absolute top-[18px] right-1/2 left-0 h-px ${
-                    leftLineIsComplete ? "bg-[#57846a]/55" : "bg-ash"
+                  className={`absolute top-4.5 right-1/2 left-0 z-0 h-px ${
+                    leftLineIsComplete ? "bg-[#72cfc1]" : "bg-ash"
                   }`}
                 />
               )}
               {index < steps.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className={`absolute top-[18px] right-0 left-1/2 h-px ${
-                    rightLineIsComplete ? "bg-[#57846a]/55" : "bg-ash"
+                  className={`absolute top-4.5 right-0 left-1/2 z-0 h-px ${
+                    rightLineIsComplete ? "bg-[#72cfc1]" : "bg-ash"
                   }`}
                 />
               )}
               <span
-                className={`relative z-10 flex size-9 items-center justify-center rounded-full ring-4 ring-[#f7f9f6] ${
+                className={`relative z-10 isolate flex size-9 items-center justify-center rounded-full ring-4 ring-[#f0f8f6] ${
                   isCurrent ? "shadow-md shadow-primary/15" : ""
                 } ${stepClassName}`}
               >
@@ -824,7 +798,7 @@ function OrderTimeline({ order }) {
 
 function OrderDetail({ label, value }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-ash bg-white/65 p-4">
+    <div className="min-w-0 rounded-xl border border-primary/10 bg-cream/60 p-3 sm:p-4">
       <dt className="font-detail text-[10px] uppercase tracking-[0.14em] text-primary/50">
         {label}
       </dt>

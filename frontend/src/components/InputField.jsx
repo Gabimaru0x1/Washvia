@@ -66,11 +66,11 @@ const InputField = ({
         className={`relative ${
           editorial
             ? "rounded-none border-x-0 border-b border-t-0 bg-transparent"
-            : "rounded-full border bg-white"
+            : "rounded-2xl border-2 bg-[#fffdf7]"
         } ${
           error
             ? "border-red-600"
-            : "border-ash focus-within:border-primary"
+            : "border-primary/15 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10"
         }`}
       >
         {Icon && (
@@ -88,7 +88,7 @@ const InputField = ({
           aria-invalid={error ? true : inputProps["aria-invalid"]}
           aria-describedby={describedBy}
           className={`block w-full bg-transparent py-3 text-primary focus:outline-none placeholder:text-primary/45 ${
-            editorial ? "rounded-none py-4" : "rounded-full"
+            editorial ? "rounded-none py-4" : "rounded-2xl"
           } ${leftPadding} ${rightPadding} ${className}`}
         />
 

@@ -1,7 +1,8 @@
 import { Link, useOutletContext } from "react-router-dom";
-import { LuArrowRight, LuClock3, LuWashingMachine } from "react-icons/lu";
+import { LuArrowRight, LuClock3 } from "react-icons/lu";
 import TopBar from "./TopBar";
 import Grid from "./Grid";
+import { formatAmount } from "../../utils/formatAmount";
 
 const Dashboard = () => {
   const { userName, orders, ordersStatus, ordersError, onOpenPickupModal } =
@@ -25,32 +26,26 @@ const Dashboard = () => {
       >
         {ordersStatus === "loading" && (
           <div
-            className="flex items-center gap-4 p-5 sm:p-7"
+            className="p-5 sm:p-7"
             role="status"
             aria-live="polite"
           >
             <h2 id="active-wash-title" className="sr-only">
-              Active wash
+              Current wash
             </h2>
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#e6ece4] text-primary motion-safe:animate-pulse">
-              <LuWashingMachine size={21} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
+            <span className="block min-w-0">
               <span className="block h-3 w-24 rounded-full bg-primary/10" />
               <span className="mt-3 block h-5 max-w-48 rounded-full bg-primary/10" />
               <span className="mt-2 block h-3 max-w-64 rounded-full bg-primary/5" />
-              <span className="sr-only">Loading your active wash…</span>
+              <span className="sr-only">Loading your current wash…</span>
             </span>
           </div>
         )}
         {ordersStatus === "error" && (
           <div
             role="alert"
-            className="flex items-start gap-4 p-5 sm:p-7"
+            className="p-5 sm:p-7"
           >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-red-800">
-              <LuWashingMachine size={20} aria-hidden="true" />
-            </span>
             <div className="min-w-0">
               <h2
                 id="active-wash-title"
@@ -65,20 +60,11 @@ const Dashboard = () => {
           </div>
         )}
         {ordersStatus === "ready" && activeWash && (
-          <div className="relative grid gap-5 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,auto)] lg:items-center">
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-[#b8c5ac] via-primary/65 to-primary"
-            />
+          <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-3">
-                {/* <span className="flex-center size-11 shrink-0 items-center justify-center rounded-2xl bg-[#e6ece4] text-primary">
-                  <LuWashingMachine size={20} strokeWidth={1.7} aria-hidden="true" />
-                </span> */}
-                <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
-                  Your current wash
-                </p>
-              </div>
+              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
+                Current wash
+              </p>
               <h2
                 id="active-wash-title"
                 className="mt- font-display text-3xl leading-tight text-primary sm:text-4xl"
@@ -89,42 +75,45 @@ const Dashboard = () => {
                 {getNextAction(activeWash.status)}
               </p>
             </div>
-            {estimatedReadyDate && (
-              <div className="flex items-center gap-3 rounded-2xl border border-[#dfe7dd] bg-[#f7f9f6] p-4 sm:p-5 lg:min-w-60">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm">
-                  <LuClock3 size={18} aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-detail text-[9px] uppercase tracking-[0.14em] text-primary/50">
-                    Estimated ready
+            <div className="flex flex-wrap items-center gap-4 border-t border-primary/10 pt-4 sm:pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+              {estimatedReadyDate && (
+                <div className="flex items-center gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#72cfc1]/25 text-primary">
+                    <LuClock3 size={18} aria-hidden="true" />
                   </span>
-                  <strong className="mt-1 block text-base font-semibold text-primary">
-                    {estimatedReadyDate}
-                  </strong>
-                </span>
+                  <span className="min-w-0">
+                    <span className="block font-detail text-[9px] uppercase tracking-[0.14em] text-primary/50">
+                      Ready date
+                    </span>
+                    <strong className="mt-1 block text-sm font-semibold text-primary">
+                      {estimatedReadyDate}
+                    </strong>
+                  </span>
+                </div>
+              )}
+              <div className="ml-auto inline-flex items-center gap-1 rounded-full bg-[#ffcf4a]/60 px-4 py-2">
+                {/* <span className="font-detail text-[9px] uppercase tracking-[0.12em] text-primary/65">
+                  Total
+                </span> */}
+                <strong className="text-sm font-semibold text-primary">
+                  {formatAmount(activeWash.total_amount)}
+                </strong>
               </div>
-            )}
+            </div>
           </div>
         )}
         {ordersStatus === "ready" && !activeWash && (
           <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div className="flex min-w-0 items-start gap-4">
-              {/* <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#e6ece4] text-primary">
-                <LuWashingMachine
-                  size={21}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-              </span> */}
               <div>
                 <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
                   Current wash
                 </p>
                 <h2
                   id="active-wash-title"
-                  className="mt-1 font-display text-3xl leading-tight text-primary sm:text-4xl"
+                  className="mt- font-display text-3xl leading-tight text-primary sm:text-4xl"
                 >
-                  No active wash
+                  No Current wash
                 </h2>
                 <p className="mt- text-sm leading-5 text-primary/65">
                   {orders.length > 0
@@ -171,7 +160,7 @@ function getNextAction(status = "") {
     "awaiting pickup": "We’ll be by soon to pick up your laundry.",
     scheduled: "Your laundry has been scheduled for care.",
     "in progress":
-      "Your laundry is in progress and will be ready by the estimated date.",
+      "Your laundry is in progress.",
     ready: "Your laundry is ready and will be delivered soon.",
   };
 

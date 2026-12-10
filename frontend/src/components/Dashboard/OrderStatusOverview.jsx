@@ -15,32 +15,32 @@ const OrderStatusOverview = ({ orders = [], ordersStatus }) => {
     {
       title: "Awaiting pickup",
       value: ordersStatus === "ready" ? statusCounts.awaitingPickup : "—",
-      dotClass: "bg-[#b3914e]",
+      dotClass: "bg-[#ff7a68]",
     },
     {
       title: "In progress",
       value: ordersStatus === "ready" ? statusCounts.inProgress : "—",
-      dotClass: "bg-[#57846a]",
+      dotClass: "bg-[#ffcf4a]",
     },
     {
       title: "Ready for delivery",
       value: ordersStatus === "ready" ? statusCounts.ready : "—",
-      dotClass: "bg-[#4b7957]",
+      dotClass: "bg-[#72cfc1]",
     },
   ];
 
   return (
     <section
       aria-labelledby="order-status-title"
-      className="col-span-12 rounded-2xl border border-ash bg-white/45 p-4 sm:p-5"
+      className="col-span-12 rounded-2xl border-2 border-primary/15 bg-cream p-4 shadow-[4px_4px_0_rgba(23,63,59,0.1)] sm:p-5"
     >
       <h3
         id="order-status-title"
         className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50"
       >
-        Order status
+        Active
       </h3>
-      <div className="mt-4 grid grid-cols-3 divide-x divide-ash">
+      <div className="mt-4 grid grid-cols-3 divide-x divide-primary/15">
         {statuses.map(({ title, value, dotClass }) => (
           <div
             key={title}
@@ -51,7 +51,7 @@ const OrderStatusOverview = ({ orders = [], ordersStatus }) => {
                 aria-hidden="true"
                 className={`size-1.5 shrink-0 rounded-full ${dotClass}`}
               />
-              <p className="text-[11px] leading-tight text-primary/65 sm:text-xs">
+              <p className="text-[12px] leading-tight text-primary/65 sm:text-sm">
                 {title}
               </p>
             </div>

@@ -76,11 +76,11 @@ const Login = ({ onClose, onSwitchMode }) => {
     <div className="relative z-10 w-full max-w-3xl">
       <section
         aria-labelledby="login-modal-title"
-        className="grid max-h-[92vh] w-full overflow-hidden rounded-3xl bg-cream text-primary shadow-2xl sm:grid-cols-[0.85fr_1.15fr]"
+        className="grid max-h-[92vh] w-full overflow-hidden rounded-[1.75rem] border-2 border-primary bg-cream text-primary shadow-[8px_8px_0_rgba(23,63,59,0.2)] sm:grid-cols-[0.85fr_1.15fr]"
       >
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-primary p-8 text-cream sm:flex">
+        <aside className="relative flex min-h-28 flex-col justify-between overflow-hidden bg-[#72cfc1] p-5 text-primary sm:min-h-80 sm:p-8">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-full border border-cream/35 font-display text-2xl">
+            <span className="grid size-10 place-items-center rounded-full border-2 border-primary/25 bg-[#ffcf4a] font-display text-2xl">
               W
             </span>
             <span className="font-subtitle text-lg font-medium tracking-tight">
@@ -88,10 +88,10 @@ const Login = ({ onClose, onSwitchMode }) => {
             </span>
           </div>
           <div className="relative z-10">
-            <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-cream/65">
+            <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/65">
               Clothing care
             </p>
-            <p className="mt-3 font-display text-4xl leading-[0.95]">
+            <p className="mt-2 font-display text-2xl leading-[0.95] sm:mt-3 sm:text-4xl">
               More room
               <br />
               for your day.
@@ -99,16 +99,16 @@ const Login = ({ onClose, onSwitchMode }) => {
           </div>
           <span
             aria-hidden="true"
-            className="absolute -bottom-20 -right-20 size-56 rounded-full border border-cream/10"
+            className="absolute -bottom-20 -right-20 size-56 rounded-full border-2 border-primary/10"
           />
           <span
             aria-hidden="true"
-            className="absolute -bottom-12 -right-12 size-40 rounded-full border border-cream/10"
+            className="absolute -bottom-12 -right-12 size-40 rounded-full border-2 border-primary/10"
           />
         </aside>
 
-        <div className="max-h-[92vh] overflow-y-auto p-5 sm:p-8">
-          <div className="relative mb-10 flex items-start justify-between gap-4">
+        <div className="max-h-[calc(92vh-7rem)] overflow-y-auto p-5 sm:max-h-[92vh] sm:p-8">
+          <div className="relative mb-7 flex items-start justify-between gap-4 sm:mb-10">
             <div>
               <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55 sm:hidden">
                 Washvia account
@@ -173,7 +173,7 @@ const Login = ({ onClose, onSwitchMode }) => {
             <Button
               type="submit"
               disabled={isSubmitting || isFormIncomplete}
-              className="min-h-12 w-full gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-cream transition-colors hover:bg-pine disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-12 w-full gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-5 py-3 text-sm font-semibold text-primary shadow-[3px_3px_0_#173f3b] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting ? "Signing in…" : "Sign in"}
               {!isSubmitting && <LuArrowRight size={17} aria-hidden="true" />}

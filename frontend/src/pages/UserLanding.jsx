@@ -224,7 +224,7 @@ export default function UserLanding() {
   const firstName = capitalizeName(profile?.first_name?.trim() || "");
 
   return (
-    <main className="mx-auto min-h-screen max-w-[1600px] bg-cream p-3 pb-24 text-primary sm:p-5 sm:pb-24 md:pb-5 lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-5">
+    <main className="mx-auto min-h-screen max-w-[1600px] bg-cream p-3 pb-[calc(6rem+env(safe-area-inset-bottom))] text-primary sm:p-5 sm:pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-5 lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-5">
       {logoutError && (
         <p
           className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 lg:col-span-2"
@@ -246,7 +246,7 @@ export default function UserLanding() {
           <p
             role="status"
             aria-live="polite"
-            className="fixed bottom-24 right-5 z-40 rounded-xl bg-primary px-5 py-3 text-sm text-cream shadow-xl lg:bottom-5"
+            className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-70 max-w-[calc(100vw-1.5rem)] rounded-2xl border-2 border-primary bg-[#ffcf4a] px-4 py-3 text-sm font-medium text-primary shadow-[4px_4px_0_rgba(23,63,59,0.2)] sm:right-5 sm:max-w-md sm:px-5 lg:bottom-5"
           >
             {successMessage}
           </p>
