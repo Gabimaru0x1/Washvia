@@ -73,25 +73,33 @@ const Login = ({ onClose, onSwitchMode }) => {
   }
 
   return (
-    <div className="relative z-10 w-full max-w-3xl">
+    <div className="relative z-10 w-full max-w-4xl">
       <section
         aria-labelledby="login-modal-title"
-        className="grid max-h-[92vh] w-full overflow-hidden rounded-[1.75rem] border-2 border-primary bg-cream text-primary shadow-[8px_8px_0_rgba(23,63,59,0.2)] sm:grid-cols-[0.85fr_1.15fr]"
+        className="relative grid max-h-[92vh] w-full overflow-hidden rounded-4xl border-2 border-primary bg-cream text-primary shadow-[10px_10px_0_rgba(23,63,59,0.22)] sm:grid-cols-[0.78fr_1.22fr]"
       >
-        <aside className="relative flex min-h-28 flex-col justify-between overflow-hidden bg-[#72cfc1] p-5 text-primary sm:min-h-80 sm:p-8">
+        <div className="absolute right-4 top-4 z-30">
+          <ModalCloseButton onClick={onClose} autoFocus />
+        </div>
+        <aside className="relative flex min-h-36 flex-col justify-between overflow-hidden bg-[#72cfc1] p-6 text-primary sm:min-h-128 sm:p-8">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-full border-2 border-primary/25 bg-[#ffcf4a] font-display text-2xl">
+            <span className="grid size-11 place-items-center rounded-2xl border-2 border-primary bg-[#ffcf4a] font-display text-2xl shadow-[3px_3px_0_#173f3b]">
               W
             </span>
-            <span className="font-subtitle text-lg font-medium tracking-tight">
-              washvia
+            <span>
+              <span className="block font-subtitle text-lg font-semibold leading-none tracking-tight">
+                washvia
+              </span>
+              <span className="mt-1 block font-detail text-[9px] uppercase tracking-[0.18em] text-primary/55">
+                garment care
+              </span>
             </span>
           </div>
-          <div className="relative z-10">
-            <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/65">
-              Clothing care
+          <div className="relative z-10 flex flex-row-reverse items-end justify-between gap-2 sm:block">
+            <p className="inline-flex shrink-0 rounded-full border border-primary/20 bg-cream/55 px-2 py-1 font-detail text-[8px] uppercase tracking-[0.12em] text-primary/70 sm:px-2.5 sm:text-[9px] sm:tracking-[0.16em]">
+              Your Washvia account
             </p>
-            <p className="mt-2 font-display text-2xl leading-[0.95] sm:mt-3 sm:text-4xl">
+            <p className="max-w-36 text-left font-subtitle text-xl font-semibold leading-[0.92] tracking-[-0.06em] sm:mt-4 sm:max-w-none sm:text-5xl">
               More room
               <br />
               for your day.
@@ -99,31 +107,30 @@ const Login = ({ onClose, onSwitchMode }) => {
           </div>
           <span
             aria-hidden="true"
-            className="absolute -bottom-20 -right-20 size-56 rounded-full border-2 border-primary/10"
+            className="absolute -bottom-24 -right-20 size-64 rounded-full border-2 border-primary/15"
           />
           <span
             aria-hidden="true"
-            className="absolute -bottom-12 -right-12 size-40 rounded-full border-2 border-primary/10"
+            className="absolute -bottom-12 -right-12 size-44 rounded-full border-2 border-primary/15"
           />
         </aside>
 
-        <div className="max-h-[calc(92vh-7rem)] overflow-y-auto p-5 sm:max-h-[92vh] sm:p-8">
-          <div className="relative mb-7 flex items-start justify-between gap-4 sm:mb-10">
+        <div className="max-h-[calc(92vh-9rem)] overflow-y-auto bg-white/45 p-6 sm:max-h-[92vh] sm:p-10">
+          <div className="relative mb-7 flex items-start justify-between gap-4 sm:mb-9">
             <div>
-              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55 sm:hidden">
-                Washvia account
-              </p>
+              {/* <p className="font-detail text-[9px] uppercase tracking-[0.18em] text-primary/55">
+                Sign in
+              </p> */}
               <h1
                 id="login-modal-title"
-                className="mt-1 font-display text-3xl leading-none sm:text-4xl"
+                className="mt- font-subtitle text-4xl font-semibold leading-[0.94] tracking-[-0.06em] sm:text-5xl"
               >
                 Welcome back
               </h1>
-              <p className="mt-3 max-w-xs text-sm leading-6 text-primary/60">
+              <p className="mt-1 max-w-xs text-sm leading-6 text-primary/65">
                 Sign in to manage your washes.
               </p>
             </div>
-            <ModalCloseButton onClick={onClose} autoFocus />
             {error && (
               <p
                 role="alert"
@@ -138,7 +145,7 @@ const Login = ({ onClose, onSwitchMode }) => {
             noValidate
             onSubmit={handleSubmit}
             onChange={handleFormChange}
-            className="space-y-5"
+            className="space-y-6"
           >
             <div className="space-y-4">
               <AuthFields
