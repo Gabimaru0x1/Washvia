@@ -22,6 +22,11 @@ const Nav = ({ authStatus }) => {
     openModal("login");
   };
 
+  const handleContact = () => {
+    closeMenu();
+    openModal("contact");
+  };
+
   // const handleSignup = () => {
   //   closeMenu();
   //   openModal("signup");
@@ -80,7 +85,15 @@ const Nav = ({ authStatus }) => {
                 <li key={item.label} className="flex h-full items-center">
                   <a
                     href={item.href}
-                    onClick={closeMenu}
+                    onClick={(event) => {
+                      if (item.label === "Contact") {
+                        event.preventDefault();
+                        handleContact();
+                        return;
+                      }
+
+                      closeMenu();
+                    }}
                     className="inline-flex h-full items-center rounded-lg px-2.5 text-sm font-medium text-primary/70 transition-colors hover:bg-white/70 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
                   >
                     {item.label}
@@ -161,7 +174,9 @@ const Nav = ({ authStatus }) => {
         </div>
       </nav>
       <AnimatePresence mode="wait">
-        {menuOpen && <MobileNav onClose={closeMenu} />}
+        {menuOpen && (
+          <MobileNav onClose={closeMenu} onContact={handleContact} />
+        )}
       </AnimatePresence>
     </>
   );
