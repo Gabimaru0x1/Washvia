@@ -30,15 +30,17 @@ const HeroSection = ({ authStatus }) => {
           LAUNDRY
         </p>
 
-        <div className="grid h-full grid-rows-[auto_1fr] px-5 pb-5 pt-20 sm:px-8 sm:pb-6 sm:pt-24 lg:px-12">
+        <div className="grid h-full grid-rows-[auto_1fr] px-5 pb-5 pt-20 sm:px-8 sm:pb-6 sm:pt-24 lg:px-12 max-[400px]:pt-26 [@media(max-height:700px)]:max-[400px]:pt-22">
           <div className="relative z-30 flex max-w-sm flex-col items-center text-center sm:mx-auto lg:absolute lg:left-12 lg:top-20 lg:mx-0 lg:max-w-88 lg:items-start lg:text-left">
             <div className="relative w-fit">
               <span
                 aria-hidden="true"
-                className="mb-4 block h-[13.5px] sm:h-3.75"
+                className="mb-4 block h-[13.5px] sm:h-3.75 max-[400px]:mb-2 max-[400px]:h-2"
               />
-              <h1 className="flex flex-col gap-1 font-subtitle text-[clamp(3.1rem,12vw,4.5rem)] font-semibold leading-[0.86] tracking-[-0.075em] text-primary lg:text-[clamp(3.75rem,4.8vw,5.25rem)]">
-                <span>Doorstep pickup.</span>
+              <h1 className="flex flex-col gap-1 font-subtitle text-[clamp(3.1rem,12vw,4.5rem)] font-bold leading-[0.86] tracking-[-0.075em] text-primary max-[400px]:text-[clamp(3rem,12.5vw,3.2rem)] max-[400px]:tracking-[-0.1em] max-[360px]:text-[2.4rem] lg:text-[clamp(3.75rem,4.8vw,5.25rem)]">
+                <span>
+                  Doorstep <span className="block lg:inline">pickup.</span>
+                </span>
                 <span className="block text-cream">Fresh delivery.</span>
               </h1>
             </div>
@@ -59,13 +61,13 @@ const HeroSection = ({ authStatus }) => {
             <img
               src={WasherCutout}
               alt="Front-loading washing machine with colorful laundry"
-              className="absolute left-1/2 top-[16%] z-20 h-[82%] w-auto -translate-x-1/2 object-contain drop-shadow-[0_30px_22px_rgba(23,63,59,0.38)]"
+              className="absolute left-1/2 top-[16%] z-20 h-[82%] w-auto -translate-x-1/2 object-contain drop-shadow-[0_30px_22px_rgba(23,63,59,0.38)] max-[400px]:top-40 max-[400px]:h-[calc(100%_-_10rem)] [@media(max-height:700px)]:max-[400px]:top-[13.75rem] [@media(max-height:700px)]:max-[400px]:h-[calc(100%_-_15.5rem)] [@media(max-height:700px)]:max-[360px]:top-[12.25rem] [@media(max-height:700px)]:max-[360px]:h-[calc(100%_-_14rem)]"
             />
             <button
               type="button"
               onClick={schedulePickup}
               disabled={authStatus === "checking"}
-              className="pointer-events-auto absolute left-1/2 top-[82%] z-40 inline-flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full border-2 border-primary bg-[#ff7a68] px-5 py-2.5 text-sm font-semibold text-primary shadow-[3px_3px_0_#173f3b] transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-wait disabled:opacity-70 lg:hidden"
+              className="pointer-events-auto absolute bottom-[6.5rem] left-5 z-40 inline-flex items-center gap-3 whitespace-nowrap rounded-full border-2 border-primary bg-[#ff7a68] px-5 py-2.5 text-sm font-semibold text-primary shadow-[3px_3px_0_#173f3b] transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-wait disabled:opacity-70 lg:hidden"
             >
               {authStatus === "checking" ? "Checking…" : "Schedule a pickup"}
               <LuArrowRight size={16} />
