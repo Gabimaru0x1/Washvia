@@ -1,4 +1,7 @@
+import { LuMail, LuPhone } from "react-icons/lu";
+import { SiWhatsapp } from "react-icons/si";
 import { CONTACT_DETAILS, getWhatsAppHref } from "./constants";
+import ModalCloseButton from "../ModalCloseButton";
 
 const CONTACT_EMAIL = "hello@washvia.com";
 const socialLinks = [
@@ -125,6 +128,79 @@ const FooterSection = () => {
 function getPhoneHref(phone) {
   const digits = phone.replace(/\D/g, "");
   return digits.length >= 7 && digits.length <= 15 ? `tel:+${digits}` : "";
+}
+
+export function ContactModal({ onClose }) {
+  const phoneHref = getPhoneHref(CONTACT_DETAILS.phone);
+
+  return (
+    <section
+      aria-labelledby="contact-modal-title"
+      className="relative z-10 w-full max-w-xl rounded-[1.75rem] border-2 border-primary bg-cream p-5 text-primary shadow-[8px_8px_0_rgba(23,63,59,0.2)] sm:p-8"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-primary/55">
+            Get in touch
+          </p>
+          <h2
+            id="contact-modal-title"
+            className="mt-2 font-subtitle text-4xl font-semibold leading-none tracking-[-0.06em] sm:text-5xl"
+          >
+            Contact Washvia
+          </h2>
+        </div>
+        <ModalCloseButton onClick={onClose} autoFocus />
+      </div>
+
+      <p className="mt-4 max-w-md text-sm leading-6 text-primary/70 sm:text-base">
+        Questions about pickup, delivery, or garment care? Reach us directly.
+      </p>
+
+      <address className="mt-6 grid gap-3 not-italic sm:grid-cols-2">
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          className="rounded-xl border-2 border-primary/15 bg-white p-4 transition-colors hover:border-primary/35 hover:bg-[#ffcf4a]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          <span className="flex items-center gap-2 font-detail text-[9px] uppercase tracking-[0.15em] text-primary/55">
+            <LuMail size={14} aria-hidden="true" />
+            Email
+          </span>
+          <span className="mt-1 block break-all font-medium">
+            {CONTACT_EMAIL}
+          </span>
+        </a>
+        {phoneHref && (
+          <a
+            href={phoneHref}
+            className="rounded-xl border-2 border-primary/15 bg-white p-4 transition-colors hover:border-primary/35 hover:bg-[#ffcf4a]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          >
+            <span className="flex items-center gap-2 font-detail text-[9px] uppercase tracking-[0.15em] text-primary/55">
+              <LuPhone size={14} aria-hidden="true" />
+              Call
+            </span>
+            <span className="mt-1 block font-medium">
+              {CONTACT_DETAILS.phone}
+            </span>
+          </a>
+        )}
+        <a
+          href={getWhatsAppHref()}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-xl border-2 border-primary/15 bg-white p-4 transition-colors hover:border-primary/35 hover:bg-[#ffcf4a]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:col-span-2"
+        >
+          <span className="flex items-center gap-2 font-detail text-[9px] uppercase tracking-[0.15em] text-primary/55">
+            <SiWhatsapp size={14} className="text-[#25D366]" aria-hidden="true" />
+            WhatsApp
+          </span>
+          <span className="mt-1 block font-medium">
+            Message Washvia
+          </span>
+        </a>
+      </address>
+    </section>
+  );
 }
 
 export default FooterSection;
