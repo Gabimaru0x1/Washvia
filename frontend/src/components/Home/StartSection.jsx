@@ -22,10 +22,9 @@ const StartSection = ({ authStatus }) => {
             <button
               type="button"
               onClick={schedulePickup}
-              disabled={authStatus === "checking"}
               className="inline-flex w-fit min-h-12 items-center gap-3 rounded-full border-2 border-primary bg-cream px-5 py-3 text-sm font-semibold text-primary shadow-[4px_4px_0_#173f3b] transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-wait disabled:opacity-70 lg:mb-2"
             >
-              {authStatus === "checking" ? "Checking…" : "Schedule a pickup"}
+              Schedule a pickup
               <LuArrowRight size={16} />
             </button>
           </div>
