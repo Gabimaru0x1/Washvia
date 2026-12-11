@@ -4,6 +4,7 @@ import {
   LuCalendarDays,
   LuCircleCheck,
   LuArrowRight,
+  LuMapPin,
   LuSparkles,
   LuTruck,
   LuWashingMachine,
@@ -44,28 +45,9 @@ const RecentOrders = ({
     pageStart + ORDERS_PER_PAGE,
   );
 
-  useEffect(() => {
-    if (currentPage !== safeCurrentPage) {
-      setCurrentPage(safeCurrentPage);
-    }
-  }, [currentPage, safeCurrentPage]);
-
   let ordersContent;
 
-  if (ordersStatus === "loading") {
-    ordersContent = (
-      <div
-        className="flex items-center gap-3 border-t border-primary/10 px-5 py-7 sm:px-6"
-        role="status"
-        aria-live="polite"
-      >
-        <span className="flex size-10 items-center justify-center rounded-full bg-[#ffcf4a] text-primary">
-          <LuWashingMachine size={18} aria-hidden="true" />
-        </span>
-        <p className="text-sm text-primary/65">Gathering your washes…</p>
-      </div>
-    );
-  } else if (ordersStatus === "error") {
+  if (ordersStatus === "error") {
     ordersContent = (
       <div
         className="m-4 rounded-2xl border-2 border-[#ff7a68]/40 bg-[#ff7a68]/10 px-4 py-3 sm:m-6"
@@ -78,6 +60,26 @@ const RecentOrders = ({
           {ordersError || "Try refreshing this page."}
         </p>
       </div>
+    );
+  } else if (ordersStatus === "loading") {
+    ordersContent = (
+      <section
+        aria-label={title}
+        aria-busy="true"
+        className="space-y-3 border-t border-primary/10 bg-white p-4 sm:p-5"
+      >
+        {Array.from({ length: 3 }, (_, index) => (
+          <div
+            key={index}
+            aria-hidden="true"
+            className="animate-pulse rounded-2xl border-2 border-primary/10 bg-[#fffdf7] p-4 sm:p-5"
+          >
+            <div className="h-4 w-2/5 rounded bg-primary/10" />
+            <div className="mt-3 h-3 w-1/4 rounded bg-primary/10" />
+            <div className="mt-5 h-3 w-full rounded bg-primary/10" />
+          </div>
+        ))}
+      </section>
     );
   } else if (pageOrders.length === 0) {
     ordersContent = (
@@ -100,11 +102,12 @@ const RecentOrders = ({
           <div className="space-y-3 p-4 sm:p-5">
             <div
               aria-hidden="true"
-              className="hidden grid-cols-[minmax(0,1.4fr)_minmax(8rem,.8fr)_minmax(7rem,.6fr)_minmax(8rem,.75fr)_6rem] gap-4 px-4 pb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-primary/45 md:grid"
+              className="hidden grid-cols-[minmax(0,1.4fr)_minmax(8rem,.8fr)_minmax(7rem,.6fr)_minmax(7rem,.6fr)_minmax(8rem,.75fr)_6rem] gap-4 px-4 pb-1 text-[10px] font-medium uppercase tracking-[0.12em] text-primary/45 md:grid"
             >
               <span>Wash</span>
               <span>Ready date</span>
               <span>Total</span>
+              <span>Payment</span>
               <span>Status</span>
             </div>
             {pageOrders.map((order) => (
@@ -164,12 +167,12 @@ const RecentOrders = ({
   }
 
   return (
-    <section className="col-span-12 overflow-hidden rounded-3xl border-2 border-primary/15 bg-white shadow-[5px_5px_0_rgba(23,63,59,0.12)]">
-      <header className="flex justify-between gap-4 border-b-2 border-primary/10 bg-[#72cfc1]/20 px-5 py-5 sm:items-center sm:px-6">
+    <section className="col-span-12 overflow-hidden rounded-[1.75rem] border-2 border-primary bg-white shadow-[5px_5px_0_rgba(23,63,59,0.14)]">
+      <header className="flex justify-between gap-4 border-b-2 border-primary/15 bg-[#72cfc1]/30 px-5 py-5 sm:items-center sm:px-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             {eyebrow && (
-              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
+              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/60">
                 {eyebrow}
               </p>
             )}
@@ -180,7 +183,7 @@ const RecentOrders = ({
               </span>
             )}
           </div>
-          <h3 className="mt-1 font-display text-2xl leading-none text-primary sm:text-3xl">
+          <h3 className="mt-1 font-subtitle text-2xl font-black leading-none text-primary sm:text-3xl">
             {title}
           </h3>
           {/* <p className="mt-2 text-xs text-primary/55 sm:text-sm">
@@ -224,22 +227,22 @@ export default RecentOrders;
 
 const statusStyles = {
   "awaiting pickup": {
-    badge: "bg-primary/25 text-primary/70",
+    badge: "bg-[#f1edff] text-[#51418b]",
   },
   "picked up": {
     badge: "bg-[#ffcf4a]/55 text-primary",
   },
   scheduled: {
-    badge: "bg-[#72cfc1]/55 text-primary/70",
+    badge: "bg-[#dbeafe] text-[#1e40af]",
   },
   "in progress": {
-    badge: "bg-[#ffcf4a]/55 text-primary/70",
+    badge: "bg-[#ffcf4a]/65 text-primary",
   },
   ready: {
-    badge: "bg-[#d7eadc] text-[#173f3b]",
+    badge: "bg-[#72cfc1]/55 text-[#173f3b]",
   },
   delivered: {
-    badge: "bg-primary/70 text-cream",
+    badge: "bg-primary text-cream",
   },
   cancelled: {
     badge: "bg-[#ff7a68]/25 text-[#7b3026]",
@@ -264,13 +267,27 @@ function StatusBadge({ status }) {
   );
 }
 
+function PaymentBadge({ isPaid }) {
+  return (
+    <span
+      className={`inline-flex w-fit rounded-full px-2.5 py-1 text-[11px] font-medium ${
+        isPaid
+          ? "bg-[#72cfc1]/35 text-[#173f3b]"
+          : "bg-[#ffcf4a]/45 text-primary"
+      }`}
+    >
+      {isPaid ? "Paid" : "Unpaid"}
+    </span>
+  );
+}
+
 function WashHistoryRow({ order, onViewDetails }) {
   const status = formatStatus(order.status);
   const serviceLabel = getServiceSummary(order);
   const washIdLabel = formatWashId(order.wash_id);
 
   return (
-    <article className="grid gap-3 rounded-2xl border border-primary/15 p-4 transition-colors hover:border-primary/35 md:grid-cols-[minmax(0,1.4fr)_minmax(8rem,.8fr)_minmax(7rem,.6fr)_minmax(8rem,.75fr)_6rem] md:items-center md:gap-4">
+    <article className="grid gap-3 rounded-2xl border-2 border-primary/10 bg-[#fffdf7] p-4 transition-colors hover:border-primary/35 hover:bg-[#72cfc1]/10 md:grid-cols-[minmax(0,1.4fr)_minmax(8rem,.8fr)_minmax(7rem,.6fr)_minmax(7rem,.6fr)_minmax(8rem,.75fr)_6rem] md:items-center md:gap-4">
       <div className="flex min-w-0 items-center justify-between gap-3">
         <div className="min-w-0">
           <h4 className="wrap-break-word text-sm font-semibold capitalize text-primary">
@@ -285,7 +302,7 @@ function WashHistoryRow({ order, onViewDetails }) {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:contents">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:contents">
         <div className="min-w-0">
           <p className="text-[10px] uppercase tracking-widest text-primary/45 md:sr-only">
             Ready by
@@ -302,6 +319,14 @@ function WashHistoryRow({ order, onViewDetails }) {
             {formatAmount(order.total_amount)}
           </p>
         </div>
+        <div className="min-w-0">
+          <p className="text-[10px] uppercase tracking-widest text-primary/45 md:sr-only">
+            Payment
+          </p>
+          <div className="mt-1 md:mt-0">
+            <PaymentBadge isPaid={order.is_paid} />
+          </div>
+        </div>
       </div>
 
       <div className="hidden md:block">
@@ -311,7 +336,7 @@ function WashHistoryRow({ order, onViewDetails }) {
         type="button"
         onClick={onViewDetails}
         aria-label={`View details for ${serviceLabel} ${washIdLabel}`}
-        className="inline-flex min-h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-primary/25 bg-white px-2 text-xs font-medium text-primary transition-colors hover:border-primary/40 hover:bg-[#72cfc1]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+        className="inline-flex min-h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-primary bg-[#ffcf4a] px-2 text-xs font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
       >
         Details
         <LuArrowRight size={14} aria-hidden="true" />
@@ -364,7 +389,7 @@ function OrderDetails({
       open
       aria-modal="true"
       aria-labelledby="order-details-title"
-      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-primary/65 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-50 m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-primary/70 p-3 backdrop-blur-md sm:p-5"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -376,46 +401,41 @@ function OrderDetails({
         className="absolute inset-0 h-full w-full cursor-default"
         onClick={onClose}
       />
-      <section
-        className="relative z-10 flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/70 bg-[#fffdf7] text-primary shadow-2xl sm:max-h-[92vh]"
-      >
-        <header className="flex items-start justify-between gap-4 border-b border-ash bg-white px-5 py-4 sm:px-7 sm:py-5">
-          <div className="min-w-0">
-            {/* <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
-              WASH DETAILS
-            </p> */}
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <h2
-                id="order-details-title"
-                className="font-display text-2xl leading-none sm:text-3xl"
-              >
-                Wash details
-              </h2>
-              <span className="rounded-full border border-primary/15 bg-[#ffcf4a]/45 px-2.5 py-1 font-detail text-[11px] text-primary">
-                {washId}
-              </span>
-              <StatusBadge status={formatStatus(order.status)} />
+      <section className="relative z-10 flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border-2 border-primary bg-cream text-primary shadow-[8px_8px_0_rgba(23,63,59,0.2)] sm:max-h-[92vh] sm:rounded-3xl">
+        <header className="flex shrink-0 items-center justify-between gap-4 border-b-2 border-primary/10 bg-cream/95 px-4 py-4 sm:px-7 sm:py-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-primary bg-[#ffcf4a] text-primary shadow-[2px_2px_0_#173f3b]">
+              <LuWashingMachine size={19} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              {/* <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
+                Order overview
+              </p> */}
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <h2
+                  id="order-details-title"
+                  className="font-display text-2xl leading-none sm:text-3xl"
+                >
+                  Wash details
+                </h2>
+                <span className="rounded-full border border-primary/15 bg-[#ffcf4a]/45 px-2.5 py-1 font-detail text-[11px] text-primary">
+                  {washId}
+                </span>
+                <StatusBadge status={formatStatus(order.status)} />
+              </div>
             </div>
-            {/* <p className="mt-2 max-w-lg text-sm leading-5 text-primary/60">
-              Your wash summary, pickup details, and progress.
-            </p> */}
           </div>
           <ModalCloseButton onClick={onClose} autoFocus />
         </header>
 
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-7">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:space-y-6 sm:px-7 sm:py-6">
           <OrderTimeline order={order} />
 
-          <section className="rounded-2xl border border-primary/10 bg-white p-4 sm:p-5">
+          <section className="rounded-2xl border-2 border-primary/10 bg-white p-4 shadow-[3px_3px_0_rgba(23,63,59,0.08)] sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
-                  Wash summary
-                </p>
-                {/* <h3 className="mt-1 font-display text-xl leading-tight text-primary sm:text-2xl">
-                  {services.length === 1 ? "Selected service" : "Selected services"}
-                </h3> */}
-              </div>
+              <h3 className="font-display text-xl leading-none text-primary">
+                Wash summary
+              </h3>
               <span className="rounded-full bg-[#ffcf4a]/45 px-3 py-1.5 text-xs font-semibold text-primary">
                 {services.length} {services.length === 1 ? "service" : "services"}
               </span>
@@ -425,14 +445,14 @@ function OrderDetails({
                 (service) => (
                   <span
                     key={service}
-                    className="rounded-xl border border-primary/10 bg-[#f0f8f6] px-3 py-2 text-sm font-medium capitalize text-primary"
+                    className="rounded-xl border-2 border-primary/10 bg-[#f0f8f6] px-3 py-2 text-sm font-medium capitalize text-primary"
                   >
                     {service}
                   </span>
                 ),
               )}
             </div>
-            <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+            <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <OrderDetail
                 label="Ready date"
                 value={formatReadyDate(order.estimated_ready_on)}
@@ -442,20 +462,38 @@ function OrderDetails({
                 value={formatAmount(order.total_amount)}
               />
               <OrderDetail
+                label="Payment"
+                value={order.is_paid ? "Paid" : "Unpaid"}
+              />
+              <OrderDetail
                 label="Requested date"
                 value={formatDateTime(order.created_at)}
               />
+              {order.payment_history?.map((payment) => (
+                <OrderDetail
+                  key={payment.id}
+                  label={`Payment via ${payment.method}`}
+                  value={`${formatDateTime(payment.paid_at)}${
+                    payment.reference
+                      ? ` · Reference: ${payment.reference}`
+                      : ""
+                  }`}
+                />
+              ))}
             </dl>
           </section>
 
-          <section aria-labelledby="pickup-details-title">
-            <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-              {/* <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
-                Pickup information
-              </p> */}
+          <section
+            aria-labelledby="pickup-details-title"
+            className="rounded-2xl border-2 border-primary/10 bg-white p-4 shadow-[3px_3px_0_rgba(23,63,59,0.08)] sm:p-5"
+          >
+            <div className="mb-4 flex items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#72cfc1]/40 text-primary">
+                <LuMapPin size={17} aria-hidden="true" />
+              </span>
               <h3
                 id="pickup-details-title"
-                className="w-full font-display text-1xl leading-none text-primary"
+                className="font-display text-xl leading-none text-primary"
               >
                 Pickup details
               </h3>
@@ -489,7 +527,7 @@ function OrderDetails({
           </section>
         </div>
         {canEditOrCancel && (
-          <footer className="flex flex-col gap-3 border-t border-ash bg-white px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:pb-4">
+          <footer className="flex shrink-0 flex-col gap-3 border-t-2 border-primary/10 bg-cream/95 px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:pb-4">
             <div>
               <p className="text-sm font-medium text-primary">
                 Need to make a change?
@@ -502,7 +540,7 @@ function OrderDetails({
               <button
                 type="button"
                 onClick={onEdit}
-                className="min-h-11 flex-1 rounded-xl border-2 border-primary bg-[#ff7a68] px-4 py-2 text-sm font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 sm:flex-none"
+                className="min-h-11 flex-1 rounded-full border-2 border-primary bg-[#ff7a68] px-5 py-2.5 text-sm font-semibold text-primary shadow-[3px_3px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-cream sm:flex-none"
               >
                 Edit request
               </button>
@@ -510,7 +548,7 @@ function OrderDetails({
                 type="button"
                 onClick={() => setIsCancelConfirmationOpen(true)}
                 disabled={isCancelling}
-                className="min-h-11 flex-1 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-800 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                className="min-h-11 flex-1 rounded-full border-2 border-red-200 bg-white px-5 py-2.5 text-sm font-medium text-red-800 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
               >
                 Cancel request
               </button>
@@ -532,7 +570,7 @@ function OrderDetails({
             aria-modal="true"
             aria-labelledby="cancel-confirmation-title"
             aria-describedby="cancel-confirmation-description"
-            className="relative z-10 w-full max-w-sm rounded-2xl border border-white/70 bg-[#fffdf7] p-5 text-primary shadow-2xl sm:p-6"
+            className="relative z-10 w-full max-w-sm rounded-2xl border-2 border-primary bg-cream p-5 text-primary shadow-[6px_6px_0_rgba(23,63,59,0.18)] sm:p-6"
           >
             <h2
               id="cancel-confirmation-title"
@@ -604,19 +642,14 @@ function OrderTimeline({ order }) {
       : Math.round(((currentStep + 1) / steps.length) * 100);
 
   return (
-    <section className="rounded-2xl border border-primary/10 bg-[#f0f8f6] p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
-            Wash progress
-          </p>
-          {/* <h3 className="mt-1 font-display text-2xl leading-none text-primary">
-            Wash progress
-          </h3> */}
-        </div>
-        {/* <div className="flex flex-col items-start gap-1 sm:items-end">
-          <StatusBadge status={formatStatus(order.status)} />
-        </div> */}
+    <section className="rounded-2xl border-2 border-primary/10 bg-white p-4 shadow-[3px_3px_0_rgba(23,63,59,0.08)] sm:p-5">
+      <div className="flex items-center gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#72cfc1]/40 text-primary">
+          <LuCircleCheck size={17} aria-hidden="true" />
+        </span>
+        <h3 className="font-display text-xl leading-none text-primary">
+          Wash progress
+        </h3>
       </div>
       {cancelled && (
         <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-800">
@@ -680,7 +713,7 @@ function OrderTimeline({ order }) {
                   />
                 )}
                 <span
-                  className={`relative z-10 isolate flex size-9 items-center justify-center rounded-full ring-4 ring-[#f0f8f6] ${
+                  className={`relative z-10 isolate flex size-9 items-center justify-center rounded-full ring-4 ring-white ${
                     isCurrent
                       ? "scale-105 shadow-md shadow-primary/15"
                       : "transition-colors"
@@ -766,7 +799,7 @@ function OrderTimeline({ order }) {
                 />
               )}
               <span
-                className={`relative z-10 isolate flex size-9 items-center justify-center rounded-full ring-4 ring-[#f0f8f6] ${
+                className={`relative z-10 isolate flex size-9 items-center justify-center rounded-full ring-4 ring-white ${
                   isCurrent ? "shadow-md shadow-primary/15" : ""
                 } ${stepClassName}`}
               >
@@ -798,7 +831,7 @@ function OrderTimeline({ order }) {
 
 function OrderDetail({ label, value }) {
   return (
-    <div className="min-w-0 rounded-xl border border-primary/10 bg-cream/60 p-3 sm:p-4">
+    <div className="min-w-0 rounded-xl border-2 border-primary/10 bg-[#fffdf7] p-3 sm:p-4">
       <dt className="font-detail text-[10px] uppercase tracking-[0.14em] text-primary/50">
         {label}
       </dt>
