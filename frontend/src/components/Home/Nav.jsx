@@ -121,17 +121,10 @@ const Nav = ({ authStatus }) => {
               <button
                 type="button"
                 onClick={handleLogin}
-                disabled={authStatus === "checking"}
-                className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-4 text-sm font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-4 text-sm font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2"
               >
-                {authStatus === "checking" ? (
-                  "Checking…"
-                ) : (
-                  <>
-                    Login
-                    <LuArrowRight size={13} aria-hidden="true" />
-                  </>
-                )}
+                Login
+                <LuArrowRight size={13} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -156,13 +149,10 @@ const Nav = ({ authStatus }) => {
               <button
                 type="button"
                 onClick={handleLogin}
-                disabled={authStatus === "checking"}
-                className="inline-flex h-9 items-center gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-3 text-[13px] font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex h-9 items-center gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-3 text-[13px] font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2"
               >
-                {authStatus === "checking" ? "Checking…" : "Login"}
-                {authStatus !== "checking" && (
-                  <LuArrowRight size={13} aria-hidden="true" />
-                )}
+                Login
+                <LuArrowRight size={13} aria-hidden="true" />
               </button>
             )}
             <MenuButton
