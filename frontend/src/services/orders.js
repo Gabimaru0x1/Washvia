@@ -1,4 +1,5 @@
 import { getCsrfToken } from "./auth";
+import { notifyAdminDataChanged } from "./adminDataSync";
 
 export async function createOrder({
   services,
@@ -52,5 +53,7 @@ async function sendOrderRequest(url, method, body) {
     throw new Error(message);
   }
 
-  return response.json();
+  const data = await response.json();
+  notifyAdminDataChanged({ orders: true });
+  return data;
 }
