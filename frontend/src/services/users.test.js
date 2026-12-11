@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { updateCurrentUserProfile } from "./users.js";
 
-test("sends order update preferences with profile updates", async () => {
+test("sends contact details and notification preferences", async () => {
   const originalFetch = globalThis.fetch;
   const requests = [];
   globalThis.fetch = async (url, options) => {
@@ -18,6 +18,8 @@ test("sends order update preferences with profile updates", async () => {
     return {
       ok: true,
       json: async () => ({
+        phone_number: "1234567890",
+        address: "1 Main Street",
         email_order_updates: true,
         sms_order_updates: false,
         whatsapp_order_updates: true,
