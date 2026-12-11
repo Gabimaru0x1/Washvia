@@ -1,5 +1,7 @@
 import { SiInstagram, SiTiktok } from "react-icons/si";
 
+export const CONTACT_EMAIL = "hello@washvia.com";
+
 export const navLinks = [
   { href: "#home", label: "Home" },
   { href: "#about", label: "About" },
