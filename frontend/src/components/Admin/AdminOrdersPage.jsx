@@ -223,7 +223,10 @@ const AdminOrdersPage = () => {
                 </div>
 
                 <div className="grid min-w-0 grid-cols-2 gap-3 md:contents">
-                  <RowDetail label="Ready by" value={formatReadyDate(order.estimated_ready_on)} />
+                  <RowDetail
+                    label="Ready by"
+                    value={formatReadyDate(order.estimated_ready_on)}
+                  />
                   <RowDetail label="Total" value={formatAmount(order.total_amount)} />
                   <RowDetail
                     label="Payment"
@@ -343,39 +346,47 @@ const AdminOrdersPage = () => {
             aria-label="Filter washes by status"
             className="mt-4 flex min-w-0 flex-wrap gap-2"
           >
-            {statuses.map((statusOption) => (
-              <button
-                key={statusOption}
-                type="button"
-                onClick={() => {
-                  setSelectedStatus(statusOption);
-                  setCurrentPage(1);
-                  void fetchOrders(1, statusOption);
-                }}
-                disabled={status === "loading"}
-                aria-pressed={selectedStatus === statusOption}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 ${
-                  selectedStatus === statusOption
-                    ? "border-primary bg-[#173f3b] text-cream shadow-[2px_2px_0_rgba(23,63,59,0.2)]"
-                    : "border-primary/20 bg-white text-primary/75 hover:border-primary/40 hover:bg-[#ffcf4a]/35 hover:text-primary"
-                }`}
-              >
-                {statusOption}
-                <span
-                  className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[10px] ${
+            {statuses.map((statusOption) => {
+              let statusCount = "—";
+
+              if (status !== "loading") {
+                if (statusOption === "All") {
+                  statusCount = totalOrders;
+                } else {
+                  statusCount = statusCounts.get(statusOption) ?? 0;
+                }
+              }
+
+              return (
+                <button
+                  key={statusOption}
+                  type="button"
+                  onClick={() => {
+                    setSelectedStatus(statusOption);
+                    setCurrentPage(1);
+                    void fetchOrders(1, statusOption);
+                  }}
+                  disabled={status === "loading"}
+                  aria-pressed={selectedStatus === statusOption}
+                  className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 ${
                     selectedStatus === statusOption
-                      ? "bg-cream/20 text-cream"
-                      : "bg-[#72cfc1]/30 text-primary"
+                      ? "border-primary bg-[#173f3b] text-cream shadow-[2px_2px_0_rgba(23,63,59,0.2)]"
+                      : "border-primary/20 bg-white text-primary/75 hover:border-primary/40 hover:bg-[#ffcf4a]/35 hover:text-primary"
                   }`}
                 >
-                  {status === "loading"
-                    ? "—"
-                    : statusOption === "All"
-                      ? totalOrders
-                      : statusCounts.get(statusOption)}
-                </span>
-              </button>
-            ))}
+                  {statusOption}
+                  <span
+                    className={`min-w-5 rounded-full px-1.5 py-0.5 text-center text-[10px] ${
+                      selectedStatus === statusOption
+                        ? "bg-cream/20 text-cream"
+                        : "bg-[#72cfc1]/30 text-primary"
+                    }`}
+                  >
+                    {statusCount}
+                  </span>
+                </button>
+              );
+            })}
           </fieldset>
         </section>
       )}
