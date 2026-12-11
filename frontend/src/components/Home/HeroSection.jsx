@@ -37,7 +37,7 @@ const HeroSection = ({ authStatus }) => {
                 aria-hidden="true"
                 className="mb-4 block h-[13.5px] sm:h-3.75 max-[400px]:mb-2 max-[400px]:h-2"
               />
-              <h1 className="flex flex-col gap-1 font-subtitle text-[clamp(3.1rem,12vw,4.5rem)] font-bold leading-[0.86] tracking-[-0.075em] text-primary max-[400px]:text-[clamp(3rem,12.5vw,3.2rem)] max-[400px]:tracking-widest max-[360px]:text-[2.4rem] lg:text-[clamp(3.75rem,4.8vw,5.25rem)]">
+              <h1 className="flex flex-col gap-0 font-subtitle text-[clamp(3.1rem,12vw,4.5rem)] font-black leading-[0.86] tracking-[-0.075em] text-primary max-[400px]:text-[clamp(3rem,12.5vw,3.2rem)] max-[400px]:tracking-widest max-[360px]:text-[2.4rem] lg:gap-1 lg:text-[clamp(3.75rem,4.8vw,5.25rem)]">
                 <span>
                   Doorstep <span className="block lg:inline">pickup.</span>
                 </span>
@@ -47,10 +47,9 @@ const HeroSection = ({ authStatus }) => {
             <button
               type="button"
               onClick={schedulePickup}
-              disabled={authStatus === "checking"}
               className="mt-5 hidden min-h-11 items-center gap-3 rounded-full border-2 border-primary bg-[#ff7a68] px-5 py-2.5 text-sm font-semibold text-primary shadow-[3px_3px_0_#173f3b] transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-wait disabled:opacity-70 lg:inline-flex"
             >
-              {authStatus === "checking" ? "Checking…" : "Schedule a pickup"}
+              Schedule a pickup
               <LuArrowRight size={16} />
             </button>
           </div>
@@ -66,10 +65,9 @@ const HeroSection = ({ authStatus }) => {
             <button
               type="button"
               onClick={schedulePickup}
-              disabled={authStatus === "checking"}
               className="pointer-events-auto absolute bottom-26 left-5 z-40 inline-flex items-center gap-3 whitespace-nowrap rounded-full border-2 border-primary bg-[#ff7a68] px-5 py-2.5 text-sm font-semibold text-primary shadow-[3px_3px_0_#173f3b] transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-wait disabled:opacity-70 lg:hidden"
             >
-              {authStatus === "checking" ? "Checking…" : "Schedule a pickup"}
+              Schedule a pickup
               <LuArrowRight size={16} />
             </button>
 
