@@ -1,19 +1,45 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
-import { LuChevronDown, LuHouse, LuLogOut } from "react-icons/lu";
+import { useEffect, useRef, useState } from "react";
+import { LuChevronDown, LuHouse, LuLogOut, LuMail } from "react-icons/lu";
+import { SiWhatsapp } from "react-icons/si";
 import AccountToggle from "./AccountToggle";
 import RouteSelect from "./RouteSelect";
+import { CONTACT_EMAIL, getWhatsAppHref } from "../Home/constants";
 
 const Sidebar = ({ text, userName, role="user", ...buttonProps }) => {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const workspacePath = role === "admin" ? "/admin/orders" : "/dashboard";
+  const profileMenuRef = useRef(null);
+  const workspacePath = role === "admin" ? "/admin/washes" : "/dashboard";
 
   function closeProfileMenu() {
     setIsProfileMenuOpen(false);
   }
 
+  useEffect(() => {
+    if (!isProfileMenuOpen) return;
+
+    function handlePointerDown(event) {
+      if (!profileMenuRef.current?.contains(event.target)) {
+        closeProfileMenu();
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        closeProfileMenu();
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isProfileMenuOpen]);
+
   return (
-    <aside className="relative z-30 mb-4 flex items-center justify-between gap-3 rounded-2xl border-2 border-primary/15 bg-white px-4 py-3 text-primary shadow-[5px_5px_0_rgba(23,63,59,0.12)] md:px-5 lg:sticky lg:top-5 lg:mb-0 lg:h-[calc(100vh-40px)] lg:flex-col lg:items-stretch lg:rounded-3xl lg:px-5 lg:py-5">
+    <aside className="relative z-30 mb-4 flex items-center justify-between gap-3 rounded-2xl border-2 border-primary bg-white px-4 py-3 text-primary shadow-[4px_4px_0_rgba(23,63,59,0.14)] md:px-5 lg:sticky lg:top-5 lg:mb-0 lg:h-[calc(100vh-40px)] lg:flex-col lg:items-stretch lg:rounded-[1.75rem] lg:px-5 lg:py-5">
       <Link
         to={workspacePath}
         className="flex shrink-0 items-center gap-2 lg:mb-8 lg:gap-3"
@@ -35,7 +61,7 @@ const Sidebar = ({ text, userName, role="user", ...buttonProps }) => {
         <RouteSelect role={role} tabletOnly />
       </div>
 
-      <div className="relative lg:hidden">
+      <div ref={profileMenuRef} className="relative lg:hidden">
         <button
           type="button"
           aria-label={`${userName || "Your account"} options`}
@@ -54,7 +80,7 @@ const Sidebar = ({ text, userName, role="user", ...buttonProps }) => {
         {isProfileMenuOpen && (
           <div
             id="mobile-profile-menu"
-            className="absolute right-0 top-full z-50 mt-2 w-52 rounded-xl border-2 border-primary/20 bg-white p-2 text-sm text-primary shadow-xl"
+            className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border-2 border-primary bg-white p-2 text-sm text-primary shadow-[4px_4px_0_rgba(23,63,59,0.18)]"
           >
             <p className="truncate px-3 py-2 font-medium">
               {userName || "Your account"}
@@ -68,6 +94,29 @@ const Sidebar = ({ text, userName, role="user", ...buttonProps }) => {
               <LuHouse size={17} aria-hidden="true" />
               Home
             </Link>
+            <div className="my-1 border-t border-ash/70" />
+            <p className="px-3 py-1 font-detail text-[9px] uppercase tracking-[0.16em] text-primary/50">
+              Need help?
+            </p>
+            <a
+              href={getWhatsAppHref()}
+              target="_blank"
+              rel="noreferrer"
+              onClick={closeProfileMenu}
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-primary/70 transition-colors hover:bg-[#72cfc1]/25 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+            >
+              <SiWhatsapp size={16} aria-hidden="true" />
+              WhatsApp support
+            </a>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              onClick={closeProfileMenu}
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-primary/70 transition-colors hover:bg-[#ffcf4a]/35 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+            >
+              <LuMail size={17} aria-hidden="true" />
+              Email support
+            </a>
+            <div className="my-1 border-t border-ash/70" />
             <button
               type="button"
               {...buttonProps}
