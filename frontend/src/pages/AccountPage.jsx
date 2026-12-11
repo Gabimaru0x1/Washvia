@@ -73,15 +73,15 @@ const AccountPage = () => {
         showScheduleButton={false}
       />
 
-      <section className="mt-6 flex items-center gap-4 rounded-3xl border-2 border-primary bg-[#173f3b] p-5 text-cream shadow-[5px_5px_0_rgba(23,63,59,0.16)] sm:gap-5 sm:p-6">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-primary/20 bg-[#ffcf4a] font-display text-3xl text-primary sm:size-16">
+      <section className="mt-6 flex items-center gap-4 rounded-[1.75rem] border-2 border-primary bg-[#173f3b] p-5 text-cream shadow-[5px_5px_0_rgba(23,63,59,0.16)] sm:gap-5 sm:p-6">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-[#ffcf4a] font-display text-3xl text-primary shadow-[2px_2px_0_rgba(23,63,59,0.5)] sm:size-16">
           {userName?.charAt(0)?.toUpperCase() || "W"}
         </span>
         <div className="min-w-0">
           {/* <p className="font-detail text-[10px] uppercase tracking-[0.18em] text-cream/65">
             Profile
           </p> */}
-          <h2 className="mt-1 wrap-break-words font-display text-3xl leading-tight sm:text-4xl">
+          <h2 className="mt-1 wrap-break-words font-subtitle text-3xl font-black leading-tight tracking-[-0.04em] sm:text-4xl">
             {fullName || userName || "Your profile"}
           </h2>
           <p className="mt-1 truncate text-sm text-cream/75">
@@ -92,12 +92,12 @@ const AccountPage = () => {
 
       <form onSubmit={handleSubmit} className="mt-5">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <section className="rounded-3xl border-2 border-primary/15 bg-white p-5 shadow-[4px_4px_0_rgba(23,63,59,0.1)] sm:p-6">
+          <section className="rounded-[1.75rem] border-2 border-primary bg-white p-5 shadow-[5px_5px_0_rgba(23,63,59,0.12)] sm:p-6">
             <div>
               {/* <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
                 Keep your details current
               </p> */}
-              <h2 className="mt- font-display text-2xl leading-none text-primary">
+              <h2 className="font-subtitle text-2xl font-black leading-none text-primary">
                 Contact details
               </h2>
               <p className="mt-1 text-sm text-primary/65">
@@ -168,18 +168,18 @@ const AccountPage = () => {
             </div>
           </section>
 
-          <fieldset className="min-w-0 rounded-3xl border-2 border-primary/15 bg-white p-5 shadow-[4px_4px_0_rgba(23,63,59,0.1)] sm:p-6">
+          <fieldset className="min-w-0 rounded-[1.75rem] border-2 border-primary bg-white p-5 shadow-[5px_5px_0_rgba(23,63,59,0.12)] sm:p-6">
             <legend className="sr-only">Order updates</legend>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 {/* <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
                   Stay informed
                 </p> */}
-                <h2 className="mt- font-display text-2xl leading-none text-primary">
+                <h2 className="font-subtitle text-2xl font-black leading-none text-primary">
                   Wash updates
                 </h2>
               </div>
-              <span className="rounded-full bg-[#ffcf4a]/55 px-3 py-1.5 text-[11px] font-medium text-primary">
+              <span className="rounded-full border border-primary/15 bg-[#ffcf4a]/65 px-3 py-1.5 text-[11px] font-medium text-primary">
                 Preferences
               </span>
             </div>
