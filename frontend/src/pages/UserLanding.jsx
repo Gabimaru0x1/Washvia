@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { logout } from "../services/auth.js";
+import { useDataSync } from "../hooks/useDataSync";
 import Sidebar from "../components/Sidebar/Sidebar.jsx";
 import SchedulePickupModal from "../components/Dashboard/SchedulePickupModal.jsx";
 import { capitalizeName } from "../utils/capitalizeName.js";
@@ -85,14 +86,13 @@ export default function UserLanding() {
   }, [location.pathname, location.state, navigate, status]);
 
   useEffect(() => {
-    if (status !== "ready") return undefined;
-
     const controller = new AbortController();
 
     async function loadOrders() {
       try {
         const response = await fetch("/api/v1/orders", {
           credentials: "include",
+          cache: "no-store",
           signal: controller.signal,
         });
 
@@ -125,7 +125,42 @@ export default function UserLanding() {
     void loadOrders();
 
     return () => controller.abort();
-  }, [status]);
+  }, []);
+
+  const refreshOrders = useCallback(async () => {
+    try {
+      const response = await fetch("/api/v1/orders", {
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      if (response.status === 401) {
+        setStatus("signed-out");
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(`Could not load washes (HTTP ${response.status})`);
+      }
+
+      const data = await response.json();
+      if (!Array.isArray(data)) {
+        throw new TypeError("The washes response was not a list.");
+      }
+
+      setOrders(data);
+      setOrdersStatus("ready");
+      setOrdersError("");
+    } catch (error) {
+      console.error("Washes refresh failed:", error);
+      setOrdersError("Could not refresh your washes. Try again.");
+    }
+  }, []);
+
+  useDataSync(refreshOrders, {
+    enabled: status === "ready",
+    changeKeys: ["orders"],
+  });
 
   async function handleLogout() {
     setIsLoggingOut(true);
@@ -204,11 +239,7 @@ export default function UserLanding() {
   }
 
   if (status === "loading") {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-cream p-6 text-primary">
-        <p className="font-display text-3xl">Preparing your Washvia space…</p>
-      </main>
-    );
+    return null;
   }
 
   if (status === "error") {
