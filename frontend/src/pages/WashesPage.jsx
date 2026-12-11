@@ -28,12 +28,10 @@ const WashesPage = () => {
       : orders.filter(
           (order) => formatStatus(order.status) === selectedStatus,
         );
-  let ordersSummary = "Washes unavailable";
-  if (ordersStatus === "ready") {
-    ordersSummary = `${filteredOrders.length} of ${orders.length} washes`;
-  } else if (ordersStatus === "loading") {
-    ordersSummary = "Loading washes…";
-  }
+  const ordersSummary =
+    ordersStatus === "loading"
+      ? "— washes"
+      : `${filteredOrders.length} of ${orders.length} washes`;
 
   return (
     <div className="min-w-0 py-2 lg:py-1">
@@ -46,7 +44,7 @@ const WashesPage = () => {
 
       <section
         aria-labelledby="wash-filters-title"
-        className="my-6 rounded-3xl border-2 border-primary/15 bg-white p-4 shadow-[4px_4px_0_rgba(23,63,59,0.1)] sm:p-5"
+        className="my-6 rounded-[1.75rem] border-2 border-primary bg-cream p-4 shadow-[5px_5px_0_rgba(23,63,59,0.12)] sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -55,13 +53,13 @@ const WashesPage = () => {
             </p>
             <h2
               id="wash-filters-title"
-              className="mt-1 font-display text-2xl leading-none text-primary"
+              className="mt-1 font-subtitle text-2xl font-black leading-none text-primary"
             >
               Filter washes
             </h2>
           </div>
           <p
-            className="rounded-full bg-[#72cfc1]/35 px-3 py-1.5 text-xs text-primary"
+            className="rounded-full border border-primary/15 bg-[#72cfc1]/40 px-3 py-1.5 text-xs font-medium text-primary"
             aria-live="polite"
           >
             {ordersSummary}
@@ -80,8 +78,8 @@ const WashesPage = () => {
               aria-pressed={selectedStatus === status}
               className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 ${
                 selectedStatus === status
-                  ? "border-primary bg-[#173f3b] text-cream shadow-sm"
-                  : "border-primary/15 bg-[#fffdf7] text-primary/75 hover:border-primary/40 hover:bg-[#ffcf4a]/25 hover:text-primary"
+                  ? "border-primary bg-[#173f3b] text-cream shadow-[2px_2px_0_rgba(23,63,59,0.2)]"
+                  : "border-primary/20 bg-white text-primary/75 hover:border-primary/40 hover:bg-[#ffcf4a]/35 hover:text-primary"
               }`}
             >
               {status}
@@ -92,7 +90,11 @@ const WashesPage = () => {
                     : "bg-[#72cfc1]/30 text-primary"
                 }`}
               >
-                {status === "All" ? orders.length : statusCounts.get(status)}
+                {ordersStatus === "loading"
+                  ? "—"
+                  : status === "All"
+                    ? orders.length
+                    : statusCounts.get(status)}
               </span>
             </button>
           ))}
