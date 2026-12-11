@@ -68,15 +68,11 @@ const AdminLanding = () => {
   }
 
   if (status === "signed-out") {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   if (status === "loading") {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-cream p-6 text-primary">
-        <p className="font-display text-3xl">Preparing your admin space </p>
-      </main>
-    );
+    return null;
   }
 
   if (status === "error") {
@@ -104,13 +100,13 @@ const AdminLanding = () => {
     );
   }
 
-  if (profile?.role !== "admin") {
+  if (status === "ready" && profile?.role !== "admin") {
     return <Navigate to="/dashboard" replace />;
   }
 
   const adminName =
-    [profile.first_name].filter(Boolean).join(" ") ||
-    profile.email ||
+    [profile?.first_name].filter(Boolean).join(" ") ||
+    profile?.email ||
     "Administrator";
 
   return (
