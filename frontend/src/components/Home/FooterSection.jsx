@@ -1,9 +1,8 @@
 import { LuMail, LuPhone } from "react-icons/lu";
 import { SiWhatsapp } from "react-icons/si";
-import { CONTACT_DETAILS, getWhatsAppHref } from "./constants";
+import { CONTACT_DETAILS, CONTACT_EMAIL, getWhatsAppHref } from "./constants";
 import ModalCloseButton from "../ModalCloseButton";
 
-const CONTACT_EMAIL = "hello@washvia.com";
 const socialLinks = [
   { label: "WhatsApp", href: getWhatsAppHref() },
   ...CONTACT_DETAILS.socials.filter(({ label }) => label === "TikTok"),
