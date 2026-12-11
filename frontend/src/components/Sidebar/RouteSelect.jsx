@@ -28,8 +28,8 @@ const RouteSelect = ({
   const adminRoutes = [
     {
       Icon: LuWashingMachine,
-      path: "/admin/orders",
-      title: "Orders",
+      path: "/admin/washes",
+      title: "Washes",
       end: true,
     },
     {
@@ -46,7 +46,7 @@ const RouteSelect = ({
     return (
       <nav
         aria-label={navLabel}
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-2xl border-2 border-primary/20 bg-cream/95 p-1.5 shadow-[0_8px_28px_rgba(23,63,59,0.18)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-lg border border-ash/80 bg-white/95 p-1.5 shadow-[0_8px_24px_rgba(23,63,59,0.12)] backdrop-blur-md md:hidden"
       >
         <div className={`grid ${role === "admin" ? "grid-cols-2" : "grid-cols-3"} gap-1`}>
           {routes.map(({ Icon, path, title, end }) => (
@@ -55,17 +55,17 @@ const RouteSelect = ({
               to={path}
               end={end}
               className={({ isActive }) =>
-                `flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/45 ${
+                `flex min-h-12 flex-row items-center justify-center gap-1.5 rounded-lg px-1.5 py-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/45 ${
                   isActive
-                    ? "bg-[#173f3b] text-cream shadow-sm"
-                    : "text-primary/65 hover:bg-[#ffcf4a]/45 hover:text-primary"
+                    ? "bg-[#72cfc1]/55 font-semibold text-primary"
+                    : "text-primary/70 hover:bg-[#ff7a68]/30 hover:text-primary"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
                   <Icon
-                    size={20}
+                    size={18}
                     strokeWidth={isActive ? 2.1 : 1.7}
                     aria-hidden="true"
                   />
@@ -91,7 +91,7 @@ const RouteSelect = ({
               className={({ isActive }) =>
                 `inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 ${
                   isActive
-                    ? "bg-[#173f3b] text-cream shadow-sm"
+                    ? "bg-[#72cfc1]/55 font-semibold text-primary shadow-sm"
                     : "text-primary/70 hover:bg-[#ffcf4a]/45 hover:text-primary"
                 }`
               }
@@ -119,7 +119,7 @@ const RouteSelect = ({
             className={({ isActive }) =>
               `flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
                 isActive
-                  ? "bg-[#72cfc1]/55 font-medium text-primary shadow-sm"
+                  ? "bg-[#72cfc1]/55 font-semibold text-primary shadow-sm"
                   : "text-primary/70 hover:bg-[#ffcf4a]/35 hover:text-primary"
               }`
             }
