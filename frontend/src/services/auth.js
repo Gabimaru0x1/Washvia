@@ -1,3 +1,5 @@
+import { notifyAdminDataChanged } from "./adminDataSync.js";
+
 const AUTH_URL = "/api/v1/auth";
 
 export async function getCsrfToken() {
@@ -38,6 +40,8 @@ export async function signup(formData) {
 
     throw new Error(message);
   }
+
+  notifyAdminDataChanged({ users: true });
 }
 
 export async function login({ email, password }) {
