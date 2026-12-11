@@ -4,7 +4,13 @@ from flask import request, jsonify
 from flask_login import login_required, current_user
 from . import orders_bp
 from models.order import Order
+from models.payment_event import PaymentEvent
+from models.user import User
 from models import storage
+from api.v1.services.pagination import (
+    paginated_response,
+    parse_pagination_args,
+)
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
@@ -26,6 +32,7 @@ AVAILABLE_SERVICES = {
     "Starch",
 }
 WASH_ID = 0
+PAYMENT_METHODS = {"Cash", "Bank transfer", "POS/card"}
 
 
 def order_response(order):
@@ -45,6 +52,10 @@ def order_response(order):
         "total_amount": (
             str(order.total_amount) if order.total_amount is not None else None
         ),
+        "is_paid": order.is_paid,
+        "payment_history": [
+            payment_event_response(event) for event in order.payment_events
+        ],
         "estimated_ready_on": estimated_ready_on.isoformat(),
         "requested_ready_on": (
             order.requested_ready_on.isoformat()
@@ -67,6 +78,7 @@ def order_response(order):
 def admin_order_response(order):
     """Include the customer's display name in administrator order data."""
     response = order_response(order)
+    response["user_id"] = order.user_id
     user = order.user
     name_parts = [
         part.strip()
@@ -80,7 +92,75 @@ def admin_order_response(order):
         " ".join(name_parts)
         or (user.email if user and user.email else "Unknown customer")
     )
+    response["payment_history"] = [
+        payment_event_response(event, include_admin=True)
+        for event in order.payment_events
+    ]
     return response
+
+
+def payment_event_response(event, include_admin=False):
+    """Serialize a payment record, optionally including its admin actor."""
+    paid_at = event.paid_at
+    if paid_at.tzinfo is None:
+        paid_at = paid_at.replace(tzinfo=timezone.utc)
+
+    response = {
+        "id": event.id,
+        "method": event.method,
+        "reference": event.reference,
+        "paid_at": paid_at.isoformat(),
+    }
+    if include_admin:
+        admin = event.marked_by_admin
+        name_parts = [
+            part.strip()
+            for part in (
+                admin.first_name if admin else None,
+                admin.last_name if admin else None,
+            )
+            if isinstance(part, str) and part.strip()
+        ]
+        response["marked_by"] = (
+            " ".join(name_parts)
+            or (admin.email if admin and admin.email else "Administrator")
+        )
+    return response
+
+
+def _order_has_been_picked_up(order):
+    """Return whether an order has reached or passed the pickup milestone."""
+    status = (order.status or "").strip().lower()
+    return order.picked_up_on is not None or status in {
+        "picked_up",
+        "picked up",
+        "scheduled",
+        "in progress",
+        "ready",
+        "delivered",
+    }
+
+
+def _validate_payment_details(data):
+    """Validate an admin's payment method and optional
+    transaction reference."""
+    if not isinstance(data, dict):
+        return None, "Provide payment details."
+
+    method = data.get("method")
+    if not isinstance(method, str) or method not in PAYMENT_METHODS:
+        return None, "Select a valid payment method."
+
+    reference = data.get("reference", "")
+    if reference is None:
+        reference = ""
+    if not isinstance(reference, str):
+        return None, "Payment reference must be text."
+    reference = reference.strip()
+    if len(reference) > 128:
+        return None, "Payment reference must be 128 characters or fewer."
+
+    return {"method": method, "reference": reference or None}, None
 
 
 def _get_requested_services(data):
@@ -310,15 +390,76 @@ def cancel_customer_order(order_id):
 @orders_bp.route('/admin/orders', methods=['GET'], strict_slashes=False)
 @login_required
 def list_admin_orders():
-    """Return all orders as a JSON array for administrators.
+    """Return a paginated, optionally filtered order list for administrators.
 
     Return 403 if the authenticated user is not an administrator.
     """
     if current_user.role != "admin":
         return jsonify(error="Admin access required."), 403
 
-    orders = storage.get_all_orders()
-    return jsonify([admin_order_response(order) for order in orders])
+    pagination, error = parse_pagination_args(request.args)
+    if error or pagination is None:
+        return jsonify(error=error or "Invalid pagination parameters."), 400
+
+    status_filter = request.args.get("status", "").strip()
+    if len(status_filter) > 32:
+        return jsonify(error="Status must be 32 characters or fewer."), 400
+    if status_filter.lower() == "all":
+        status_filter = None
+
+    page, per_page = pagination
+    orders, total, page, status_counts, _ = storage.get_admin_orders_page(
+        page,
+        per_page,
+        status_filter,
+    )
+    return jsonify(
+        paginated_response(
+            [admin_order_response(order) for order in orders],
+            total,
+            page,
+            per_page,
+            status_counts=[
+                {"status": status, "count": count}
+                for status, count in status_counts.items()
+            ],
+        )
+    )
+
+
+@orders_bp.route(
+    '/admin/users/<user_id>/orders',
+    methods=['GET'],
+    strict_slashes=False,
+)
+@login_required
+def list_admin_user_orders(user_id):
+    """Return one page of a customer's orders for the user-details modal."""
+    if current_user.role != "admin":
+        return jsonify(error=ADMIN_ACCESS_ERROR), 403
+
+    user = storage.get(User, user_id)
+    if user is None:
+        return jsonify(error="User not found."), 404
+
+    pagination, error = parse_pagination_args(request.args)
+    if error or pagination is None:
+        return jsonify(error=error or "Invalid pagination parameters."), 400
+
+    page, per_page = pagination
+    orders, total, page, _ = storage.get_orders_for_user_page(
+        user_id,
+        page,
+        per_page,
+    )
+    return jsonify(
+        paginated_response(
+            [admin_order_response(order) for order in orders],
+            total,
+            page,
+            per_page,
+        )
+    )
 
 
 @orders_bp.route(
@@ -359,7 +500,7 @@ def set_estimated_ready_date(order_id):
     order.estimated_ready_on = estimated_ready_on
     order.save()
 
-    return jsonify(order_response(order)), 200
+    return jsonify(admin_order_response(order)), 200
 
 
 @orders_bp.route(
@@ -399,10 +540,63 @@ def set_order_price(order_id):
     order = storage.get(Order, order_id)
     if order is None:
         return jsonify(error=ORDER_NOT_FOUND_ERROR), 404
+    if not _order_has_been_picked_up(order):
+        return jsonify(
+            error="Order must be marked as picked up before setting a price."
+        ), 409
 
     order.total_amount = amount
     order.save()
-    return jsonify(order_response(order)), 200
+    return jsonify(admin_order_response(order)), 200
+
+
+@orders_bp.route(
+    '/admin/orders/<order_id>/paid',
+    methods=['PATCH'],
+    strict_slashes=False,
+)
+@login_required
+def mark_order_paid(order_id):
+    """Record an order payment and the administrator who verified it."""
+    if current_user.role != "admin":
+        return jsonify(error=ADMIN_ACCESS_ERROR), 403
+
+    order = storage.get(Order, order_id)
+    if order is None:
+        return jsonify(error=ORDER_NOT_FOUND_ERROR), 404
+    if order.status.strip().lower() == "cancelled":
+        return jsonify(
+            error="Cancelled orders cannot be marked as paid."
+        ), 409
+    if not _order_has_been_picked_up(order):
+        return jsonify(
+            error=(
+                "Order must be marked as picked up before recording payment."
+            )
+        ), 409
+    if order.is_paid:
+        return jsonify(error="This order is already marked as paid."), 409
+
+    payment_details, error = _validate_payment_details(
+        request.get_json(silent=True)
+    )
+    if error or payment_details is None:
+        return jsonify(error=error or "Invalid payment details."), 400
+
+    paid_at = datetime.now(timezone.utc)
+    order.is_paid = True
+    order.updated_at = paid_at
+    payment_event = PaymentEvent(
+        order_id=order.id,
+        marked_by_admin_id=current_user.id,
+        method=payment_details["method"],
+        reference=payment_details["reference"],
+        paid_at=paid_at,
+    )
+    storage.new(order)
+    storage.new(payment_event)
+    storage.save()
+    return jsonify(admin_order_response(order)), 200
 
 
 @orders_bp.route(
@@ -433,7 +627,7 @@ def mark_order_picked_up(order_id):
     order.status = "Scheduled"
     order.save()
 
-    return jsonify(order_response(order)), 200
+    return jsonify(admin_order_response(order)), 200
 
 
 @orders_bp.route(
@@ -461,7 +655,7 @@ def start_service(order_id):
     order.status = "In progress"
     order.save()
 
-    return jsonify(order_response(order)), 200
+    return jsonify(admin_order_response(order)), 200
 
 
 @orders_bp.route(
@@ -489,7 +683,7 @@ def service_ready(order_id):
     order.status = "Ready"
     order.save()
 
-    return jsonify(order_response(order)), 200
+    return jsonify(admin_order_response(order)), 200
 
 
 @orders_bp.route(
@@ -521,7 +715,7 @@ def service_delivered(order_id):
     order.delivered_on = datetime.now(timezone.utc).replace(tzinfo=None)
     order.save()
 
-    return jsonify(order_response(order)), 200
+    return jsonify(admin_order_response(order)), 200
 
 
 @orders_bp.route(
@@ -551,4 +745,4 @@ def cancel_order(order_id):
     order.status = "Cancelled"
     order.save()
 
-    return jsonify(order_response(order)), 200
+    return jsonify(admin_order_response(order)), 200
