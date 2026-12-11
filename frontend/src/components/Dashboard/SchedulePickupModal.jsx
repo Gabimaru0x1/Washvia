@@ -216,9 +216,9 @@ const SchedulePickupModal = ({
               <LuCalendarPlus size={19} aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
-                Pickup details
-              </p>
+              {/* <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/55">
+                Wash details
+              </p> */}
               <h2
                 id="schedule-pickup-title"
                 className="mt- font-display text-2xl leading-none sm:text-3xl"
