@@ -1,15 +1,44 @@
 import { getCsrfToken } from "./auth";
+import { notifyAdminDataChanged } from "./adminDataSync";
 
-export async function getAdminOrders() {
-  const response = await fetch("/api/v1/admin/orders", {
+async function getPaginatedAdminData(url) {
+  const response = await fetch(url, {
     credentials: "include",
+    cache: "no-store",
   });
 
+  const data = await response.json().catch(() => null);
+
   if (!response.ok) {
-    throw new Error("Could not load admin orders.");
+    throw new Error(data?.error || "Could not load admin orders.");
   }
 
-  return response.json();
+  return data;
+}
+
+export async function getAdminOrders({
+  page = 1,
+  perPage = 10,
+  status,
+} = {}) {
+  const params = new URLSearchParams({
+    page: String(page),
+    per_page: String(perPage),
+  });
+  if (status) params.set("status", status);
+
+  return getPaginatedAdminData(`/api/v1/admin/orders?${params}`);
+}
+
+export async function getAdminUserOrders(userId, { page = 1, perPage = 10 } = {}) {
+  const params = new URLSearchParams({
+    page: String(page),
+    per_page: String(perPage),
+  });
+
+  return getPaginatedAdminData(
+    `/api/v1/admin/users/${encodeURIComponent(userId)}/orders?${params}`,
+  );
 }
 
 async function adminPatch(url, body) {
@@ -31,6 +60,7 @@ async function adminPatch(url, body) {
     throw new Error(data?.error || data?.message || "Could not update the order.");
   }
 
+  notifyAdminDataChanged({ orders: true });
   return data;
 }
 
@@ -38,6 +68,13 @@ export function setOrderPrice(orderId, totalAmount) {
   return adminPatch(
     `/api/v1/admin/orders/${encodeURIComponent(orderId)}/price`,
     { total_amount: totalAmount },
+  );
+}
+
+export function markOrderPaid(orderId, paymentDetails) {
+  return adminPatch(
+    `/api/v1/admin/orders/${encodeURIComponent(orderId)}/paid`,
+    paymentDetails,
   );
 }
 
