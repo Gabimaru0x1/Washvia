@@ -22,25 +22,8 @@ const Dashboard = () => {
       <TopBar userName={userName} onSchedulePickup={onOpenPickupModal} />
       <section
         aria-labelledby="active-wash-title"
-        className="my-6 overflow-hidden rounded-3xl border border-primary/10 bg-white shadow-[0_12px_36px_rgba(34,61,59,0.06)]"
+        className="my-6 overflow-hidden rounded-[1.75rem] border-2 border-primary bg-[#72cfc1] shadow-[5px_5px_0_rgba(23,63,59,0.16)]"
       >
-        {ordersStatus === "loading" && (
-          <div
-            className="p-5 sm:p-7"
-            role="status"
-            aria-live="polite"
-          >
-            <h2 id="active-wash-title" className="sr-only">
-              Current wash
-            </h2>
-            <span className="block min-w-0">
-              <span className="block h-3 w-24 rounded-full bg-primary/10" />
-              <span className="mt-3 block h-5 max-w-48 rounded-full bg-primary/10" />
-              <span className="mt-2 block h-3 max-w-64 rounded-full bg-primary/5" />
-              <span className="sr-only">Loading your current wash…</span>
-            </span>
-          </div>
-        )}
         {ordersStatus === "error" && (
           <div
             role="alert"
@@ -49,7 +32,7 @@ const Dashboard = () => {
             <div className="min-w-0">
               <h2
                 id="active-wash-title"
-                className="font-display text-2xl leading-none text-primary sm:text-3xl"
+                className="font-subtitle text-2xl font-black leading-tight text-primary sm:text-3xl"
               >
                 Active wash unavailable
               </h2>
@@ -59,39 +42,50 @@ const Dashboard = () => {
             </div>
           </div>
         )}
+        {ordersStatus === "loading" && (
+          <div
+            aria-label="Current wash"
+            aria-busy="true"
+            className="animate-pulse p-5 sm:p-7"
+          >
+            <div className="h-3 w-24 rounded bg-primary/15" />
+            <div className="mt-4 h-10 w-48 rounded bg-primary/15" />
+            <div className="mt-3 h-4 max-w-md rounded bg-primary/15" />
+          </div>
+        )}
         {ordersStatus === "ready" && activeWash && (
           <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div className="min-w-0">
-              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
+              <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/60">
                 Current wash
               </p>
               <h2
                 id="active-wash-title"
-                className="mt- font-display text-3xl leading-tight text-primary sm:text-4xl"
+                className="mt-2 font-subtitle text-4xl font-black leading-[0.92] tracking-tighter text-primary sm:text-5xl"
               >
                 {formatStatus(activeWash.status)}
               </h2>
-              <p className="mt- max-w-2xl text-sm leading-6 text-primary/70">
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-primary/75 sm:text-base">
                 {getNextAction(activeWash.status)}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-4 border-t border-primary/10 pt-4 sm:pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+            <div className="flex flex-wrap items-center gap-4 border-t-2 border-primary/15 pt-4 sm:pt-5 lg:border-l-2 lg:border-t-0 lg:pl-6 lg:pt-0">
               {estimatedReadyDate && (
                 <div className="flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#72cfc1]/25 text-primary">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-[#ffcf4a] text-primary">
                     <LuClock3 size={18} aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
                     <span className="block font-detail text-[9px] uppercase tracking-[0.14em] text-primary/50">
                       Ready date
                     </span>
-                    <strong className="mt-1 block text-sm font-semibold text-primary">
+                    <strong className="mt-1 block text-sm font-bold text-primary">
                       {estimatedReadyDate}
                     </strong>
                   </span>
                 </div>
               )}
-              <div className="ml-auto inline-flex items-center gap-1 rounded-full bg-[#ffcf4a]/60 px-4 py-2">
+              <div className="ml-auto inline-flex items-center gap-1 rounded-full border-2 border-primary bg-[#ffcf4a] px-4 py-2 shadow-[2px_2px_0_#173f3b]">
                 {/* <span className="font-detail text-[9px] uppercase tracking-[0.12em] text-primary/65">
                   Total
                 </span> */}
@@ -106,16 +100,16 @@ const Dashboard = () => {
           <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div className="flex min-w-0 items-start gap-4">
               <div>
-                <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/50">
+                <p className="font-detail text-[10px] uppercase tracking-[0.16em] text-primary/60">
                   Current wash
                 </p>
                 <h2
                   id="active-wash-title"
-                  className="mt- font-display text-3xl leading-tight text-primary sm:text-4xl"
+                  className="mt-2 font-subtitle text-3xl font-black leading-tight text-primary sm:text-4xl"
                 >
                   No Current wash
                 </h2>
-                <p className="mt- text-sm leading-5 text-primary/65">
+                <p className="mt-2 text-sm leading-5 text-primary/75">
                   {orders.length > 0
                     ? "Your previous washes are in your wash history."
                     : "Use Request a pickup above to get started."}
@@ -125,7 +119,7 @@ const Dashboard = () => {
             {orders.length > 0 && (
               <Link
                 to="/dashboard/washes"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-ash bg-white text-primary px-5 py-2.5 text-sm font-medium transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 sm:w-fit"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-5 py-2.5 text-sm font-semibold text-primary shadow-[3px_3px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 sm:w-fit"
               >
                 View wash history
                 <LuArrowRight size={15} aria-hidden="true" />
