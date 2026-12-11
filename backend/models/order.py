@@ -3,6 +3,7 @@
 
 from models.base_model import BaseModel, Base
 from sqlalchemy import (
+    Boolean,
     Column,
     Date,
     DateTime,
@@ -37,12 +38,20 @@ class Order(BaseModel, Base):
     pickup_address = Column(String(128), nullable=False)
     extra_message = Column(Text, nullable=True)
     total_amount = Column(Numeric(12, 2), nullable=True)
+    is_paid = Column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
     estimated_ready_on = Column(Date, nullable=True)
     requested_ready_on = Column(Date, nullable=True)
     status = Column(String(20), default="scheduled", nullable=False)
     picked_up_on = Column(DateTime, nullable=True)
     delivered_on = Column(DateTime, nullable=True)
     user = relationship("User", back_populates="orders")
+    payment_events = relationship(
+        "PaymentEvent",
+        back_populates="order",
+        order_by="PaymentEvent.paid_at",
+    )
 
     def __init__(self, *args, **kwargs):
         """Initialize a User or restore its attributes from keyword
