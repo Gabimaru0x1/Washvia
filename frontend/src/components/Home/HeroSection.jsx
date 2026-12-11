@@ -31,13 +31,13 @@ const HeroSection = ({ authStatus }) => {
         </p>
 
         <div className="grid h-full grid-rows-[auto_1fr] px-5 pb-5 pt-20 sm:px-8 sm:pb-6 sm:pt-24 lg:px-12 max-[400px]:pt-26 [@media(max-height:700px)]:max-[400px]:pt-22">
-          <div className="relative z-30 flex max-w-sm flex-col items-center text-center sm:mx-auto lg:absolute lg:left-12 lg:top-20 lg:mx-0 lg:max-w-88 lg:items-start lg:text-left">
-            <div className="relative w-fit">
+          <div className="relative z-30 flex max-w-sm flex-col items-center text-center sm:mx-auto lg:absolute lg:left-12 lg:top-20 lg:mx-0 lg:max-w-lg lg:items-start lg:text-left">
+            <div className="relative w-full max-w-full">
               <span
                 aria-hidden="true"
                 className="mb-4 block h-[13.5px] sm:h-3.75 max-[400px]:mb-2 max-[400px]:h-2"
               />
-              <h1 className="flex flex-col gap-0 font-subtitle text-[clamp(3.1rem,12vw,4.5rem)] font-black leading-[0.86] tracking-[-0.075em] text-primary max-[400px]:text-[clamp(3rem,12.5vw,3.2rem)] max-[400px]:tracking-widest max-[360px]:text-[2.4rem] lg:gap-1 lg:text-[clamp(3.75rem,4.8vw,5.25rem)]">
+              <h1 className="flex w-full flex-col gap-0 font-subtitle text-[clamp(3rem,11vw,4.5rem)] font-black leading-[0.86] tracking-[-0.075em] text-primary lg:gap-1 lg:text-[clamp(4.75rem,6vw,6rem)]">
                 <span>
                   Doorstep <span className="block lg:inline">pickup.</span>
                 </span>
