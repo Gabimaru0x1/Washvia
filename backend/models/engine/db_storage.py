@@ -4,10 +4,12 @@ SQLAlchemy.
 """
 
 from os import getenv
-from sqlalchemy import create_engine, desc, text
-from sqlalchemy.orm import sessionmaker, scoped_session
+from math import ceil
+from sqlalchemy import case, create_engine, func, or_, text
+from sqlalchemy.orm import sessionmaker, scoped_session, selectinload
 from models.base_model import Base
 from models.order import Order
+from models.user import User
 
 
 class DBStorage:
@@ -154,6 +156,10 @@ class DBStorage:
             return []
         return (
             session.query(Order)
+            .options(
+                selectinload(Order.payment_events),
+                selectinload(Order.user),
+            )
             .filter_by(user_id=user_id)
             .order_by(
                 Order.__table__.c.created_at.desc(),
@@ -169,9 +175,163 @@ class DBStorage:
             return []
         return (
             session.query(Order)
+            .options(
+                selectinload(Order.payment_events),
+                selectinload(Order.user),
+            )
             .order_by(
                 Order.__table__.c.created_at.desc(),
                 Order.__table__.c.id.desc(),
             )
             .all()
         )
+
+    def get_admin_users_page(self, search, page, per_page):
+        """Return one matching admin-user page.
+
+        Include wash counts for its users.
+        """
+        session = self.__session
+        if session is None:
+            return [], 0, 1, 1, {}
+
+        query = session.query(User)
+        if search:
+            pattern = f"%{search}%"
+            full_name = (
+                func.coalesce(User.first_name, "")
+                + " "
+                + func.coalesce(User.last_name, "")
+            )
+            query = query.filter(
+                or_(
+                    User.first_name.ilike(pattern),
+                    User.last_name.ilike(pattern),
+                    full_name.ilike(pattern),
+                    User.email.ilike(pattern),
+                    User.phone_number.ilike(pattern),
+                )
+            )
+
+        total = query.count()
+        pages = max(1, ceil(total / per_page))
+        page = min(page, pages)
+        offset = (page - 1) * per_page
+        users = (
+            query.order_by(
+                User.first_name.asc(),
+                User.last_name.asc(),
+                User.__table__.c.id.asc(),
+            )
+            .offset(offset)
+            .limit(per_page)
+            .all()
+        )
+
+        counts_by_user = {}
+        user_ids = [user.id for user in users]
+        if user_ids:
+            status = func.lower(func.trim(Order.status))
+            count_rows = (
+                session.query(
+                    Order.user_id,
+                    func.sum(
+                        case((status == "awaiting pickup", 1), else_=0)
+                    ),
+                    func.sum(
+                        case(
+                            (
+                                status.in_(
+                                    ["picked_up", "scheduled", "in progress"]
+                                ),
+                                1,
+                            ),
+                            else_=0,
+                        )
+                    ),
+                    func.sum(case((status == "ready", 1), else_=0)),
+                    func.count(Order.__table__.c.id),
+                )
+                .filter(Order.user_id.in_(user_ids))
+                .group_by(Order.user_id)
+                .all()
+            )
+            counts_by_user = {
+                user_id: {
+                    "awaiting": int(awaiting or 0),
+                    "in_progress": int(in_progress or 0),
+                    "ready": int(ready or 0),
+                    "total_orders": int(order_count or 0),
+                }
+                for user_id, awaiting, in_progress, ready, order_count
+                in count_rows
+            }
+
+        return users, total, page, pages, counts_by_user
+
+    def get_admin_orders_page(self, page, per_page, status_filter=None):
+        """Return one admin order page, total, and unfiltered status counts."""
+        session = self.__session
+        if session is None:
+            return [], 0, 1, {}, 1
+
+        status = func.lower(func.trim(Order.__table__.c.status))
+        counts_by_status = dict(
+            session.query(status, func.count(Order.__table__.c.id))
+            .group_by(status)
+            .all()
+        )
+        query = session.query(Order)
+        if status_filter:
+            normalized = status_filter.strip().lower()
+            accepted_statuses = (
+                ["picked_up", "picked up"]
+                if normalized == "picked up"
+                else [normalized]
+            )
+            query = query.filter(status.in_(accepted_statuses))
+
+        total = query.count()
+        pages = max(1, ceil(total / per_page))
+        page = min(page, pages)
+        offset = (page - 1) * per_page
+        orders = (
+            query.options(
+                selectinload(Order.payment_events),
+                selectinload(Order.user),
+            )
+            .order_by(
+                Order.__table__.c.created_at.desc(),
+                Order.__table__.c.id.desc(),
+            )
+            .offset(offset)
+            .limit(per_page)
+            .all()
+        )
+        return orders, total, page, counts_by_status, pages
+
+    def get_orders_for_user_page(self, user_id, page, per_page):
+        """Return one user-specific order page with payment details loaded."""
+        session = self.__session
+        if session is None:
+            return [], 0, 1, 1
+
+        query = session.query(Order).filter_by(user_id=user_id)
+        total = query.count()
+        pages = max(1, ceil(total / per_page))
+        page = min(page, pages)
+        offset = (page - 1) * per_page
+        orders = (
+            query.options(
+                selectinload(Order.payment_events),
+                selectinload(Order.user),
+            )
+            .order_by(
+                Order.__table__.c.created_at.desc(),
+                Order.__table__.c.id.desc(),
+            )
+            .offset(offset)
+            .limit(per_page)
+            .all()
+        )
+        return orders, total, page, pages
