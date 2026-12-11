@@ -6,6 +6,7 @@ import Dashboard from "./components/Dashboard/Dashboard";
 import AdminLanding from "./pages/AdminLanding";
 import AdminOrdersPage from "./components/Admin/AdminOrdersPage";
 import AdminUsersPage from "./components/Admin/AdminUsersPage";
+import NotFound from "./pages/NotFound";
 
 const  App = () => {
   return (
@@ -19,9 +20,10 @@ const  App = () => {
 
       <Route path="/admin" element={<AdminLanding />}>
       <Route path="users" element={<AdminUsersPage />} />
-      <Route index element={<Navigate to="orders" replace />} />
-      <Route path="orders" element={<AdminOrdersPage />} />
+      <Route index element={<Navigate to="washes" replace />} />
+      <Route path="washes" element={<AdminOrdersPage />} />
       </Route>
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
