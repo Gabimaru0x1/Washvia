@@ -75,10 +75,9 @@ const WhySection = ({ authStatus }) => {
               <button
                 type="button"
                 onClick={goToDashboard}
-                disabled={authStatus === "checking"}
                 className="mt-2 inline-flex min-h-9 items-center gap-2 rounded-full border-2 border-primary bg-[#ff7a68] px-3.5 py-2 text-[13px] font-semibold text-primary shadow-[2px_2px_0_#173f3b] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-wait disabled:opacity-70"
               >
-                {authStatus === "checking" ? "Checking…" : "Get started"}
+                Get started
                 <LuArrowRight size={16} aria-hidden="true" />
               </button>
             </figcaption>
