@@ -1,4 +1,5 @@
 import { getCsrfToken } from "./auth.js";
+import { notifyAdminDataChanged } from "./adminDataSync.js";
 
 export async function updateCurrentUserProfile({
   phone_number,
@@ -33,5 +34,7 @@ export async function updateCurrentUserProfile({
     throw new Error(message);
   }
 
-  return response.json();
+  const data = await response.json();
+  notifyAdminDataChanged({ users: true });
+  return data;
 }
